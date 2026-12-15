@@ -608,24 +608,21 @@ button.ze-h:disabled{cursor:not-allowed}
 /* Alle Felder im Editor bleiben Tippflächen — auch das Auswahlfeld für
    die Person, das sonst flacher ausfällt als ein Knopf. */
 .ze-edit .field{min-height:46px}
-.ze-line{display:flex; align-items:center; gap:10px}
-/* Links Beschriftung und Hinweis untereinander, rechts die Stellfläche.
-   Zusammen sind die beiden Zeilen so hoch wie die Knöpfe daneben. */
-.ze-lt{flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:2px}
-.ze-lt .lbl{margin:0}
-.ze-line .btn.sm{flex:none; min-height:44px; padding:6px 11px; white-space:nowrap}
+/* Pause und Schichtleitung: Beschriftung, Stellfläche, Knopf. Feste
+   Spalten, damit die beiden Zeilen genau untereinander stehen. */
+.ze-line{display:grid; grid-template-columns:minmax(0, 1fr) auto 54px; align-items:center; gap:8px}
+.ze-line .lbl{margin:0}
+.ze-kurz{height:44px; padding:0; border-radius:var(--r); border:1px solid var(--line);
+  background:var(--surface); color:var(--ink); font-size:13px; font-weight:700}
+.ze-kurz:disabled{opacity:.35; cursor:not-allowed}
 .ze-spin{flex:none; display:flex; align-items:center; gap:6px}
 .ze-spinb{flex:none; width:44px; height:44px; padding:0; border-radius:var(--r);
   border:1px solid var(--line); background:var(--surface); color:var(--ink);
   font-size:19px; font-weight:700; line-height:1}
 .ze-spinb:disabled{opacity:.35; cursor:not-allowed}
-.ze-spinv{flex:none; width:74px; text-align:center; font-size:16px; font-weight:600; padding:10px 4px;
+.ze-spinv{flex:none; width:62px; text-align:center; font-size:16px; font-weight:600; padding:10px 4px;
   border:1px solid var(--line); border-radius:var(--r); background:var(--bg); color:var(--ink)}
 .ze-spinv:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
-.ze-mini{display:block; font-size:12px; line-height:1.3; color:var(--ink-3); margin:0}
-/* Unter 6:01 gibt es keine Pflichtpause — dann steht hier nichts, und
-   die leere Zeile soll auch keinen Platz brauchen. */
-.ze-mini:empty{display:none}
 .ze-calc{background:var(--surface-2); border-radius:var(--r); padding:9px 11px; font-size:13.5px}
 .ze-calc b{font-size:16px}
 .ze-calc i{display:block; font-style:normal; font-size:12px; color:var(--ink-2); margin-top:2px}
@@ -776,10 +773,6 @@ button.ze-h:disabled{cursor:not-allowed}
   /* Zeiterfassung am Handy: Knöpfe teilen sich die Zeile, nichts ragt heraus */
   .za-foot .btn{flex:1 1 auto; min-width:46%}
   .za-foot .grow{flex-basis:100%}
-  /* Am Handy rutscht „ganze Schicht“ unter die Zeile, statt sie zu
-     sprengen; Beschriftung und Stellfläche bleiben nebeneinander. */
-  .ze-line{flex-wrap:wrap}
-  .ze-line .btn.sm{order:3; flex:1 1 100%}
   .sticky-in .spalte{flex-wrap:wrap; row-gap:9px}
   .ze-fuss .grow{flex-basis:100%; white-space:nowrap}
   .ze-fuss .btn{flex:1 1 0; min-width:0; white-space:normal}
@@ -1042,7 +1035,7 @@ const IC_FARBE = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
 const THEME_KEY = "rennbahn_theme";
 
 /* Stand dieser Fassung — wird unten auf jeder Ansicht angezeigt */
-const PATCH_AM  = "28.11.2026 um 11:49 Uhr";
+const PATCH_AM  = "15.12.2026 um 21:38 Uhr";
 const PATCH_VON = "D. Henrich";
 
 /* VB-ANFANG — Nutzungsvereinbarung. Der Text steht genau einmal hier:
@@ -2915,6 +2908,8 @@ function zeFormAuf(id, d, vorschlag){
       starts:r.starts || "", ends:r.ends || "",
       brk:Number(r.break_min) || 0, lead:Number(r.lead_min) || 0,
       note:isAdmin() ? (r.admin_note || "") : (r.note || "")};
+    /* Eine gespeicherte Schicht enthält ihre Pause schon */
+    ui.zeForm.autoFuer = zeAutoStand(ui.zeForm);
     ui.zeOpen = r.id;
   } else {
     /* Neue Schicht: aus dem Vorschlag, sonst aus der Standardschicht
@@ -2945,16 +2940,23 @@ function zeCalcHtml(f){
     + (c.lang ? `<span class="ze-warn">Über 10 Stunden — stimmt das?</span>` : "");
 }
 
-/* Die Hinweiszeile unter Pause und Schichtleitung. Sie muss sich
-   mitändern, wenn die Zeiten geändert werden — sonst steht dort die
-   alte Mindestpause. Unter 6:01 gibt es keine Pflichtpause und damit
-   auch keinen Hinweis. */
-function zeMinText(feld, c){
-  if(feld === "brk")
-    return c.req ? "Mindestens " + zeHM(c.req) + " (Schicht über " + (c.req === 45 ? "9" : "6")
-      + " Std.). Verlängern geht, kürzen nicht — auch durch Eintippen." : "";
-  return "Höchstens " + zeHM(Math.max(0, c.net)) + " — die reine Arbeitszeit.";
+/* „Auto“: Die eingetragenen Zeiten sind reine Arbeitszeit. Die Pause, die
+   dazugehört, kommt obendrauf — das Ende rückt um ihre Länge nach hinten.
+   Über 6 Stunden Arbeit 30 Minuten, über 9 Stunden 45. Weil die Pflicht an
+   der ganzen Spanne hängt (Riegel in der Datenbank), gelten 45 Minuten
+   schon, sobald Arbeit plus 30 Minuten über 9 Stunden lägen. */
+function zeAutoPause(arbeit){
+  return arbeit <= 360 ? 0 : arbeit + 30 <= 540 ? 30 : 45;
 }
+const zeUhrPlus = (hm, min) => {
+  const p = String(hm).split(":").map(Number);
+  const t = ((p[0] * 60 + p[1] + min) % 1440 + 1440) % 1440;
+  return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
+};
+/* Für diese Zeiten ist die Pause schon eingerechnet: „Auto“ ruht, bis
+   Beginn oder Ende geändert werden. */
+const zeAutoStand = f => f.starts + "|" + f.ends;
+const zeAutoGeht = (f, c) => !c.err && f.autoFuer !== zeAutoStand(f);
 
 function zeEditHtml(){
   const f = ui.zeForm;
@@ -2966,13 +2968,9 @@ function zeEditHtml(){
   const netMax = Math.max(0, c.net);
   const zu = r && r.emp_ok;                      // bestätigt: für beide Seiten gesperrt
 
-  /* Links Beschriftung und Hinweis untereinander, rechts die Stellfläche
-     — beide Zeilen zusammen so hoch wie die Knöpfe daneben. */
-  const spin = (feld, wert, schritt, min, titel, hinweis, extra) => `
+  const spin = (feld, wert, schritt, min, titel, knopf) => `
     <div class="ze-line">
-      <span class="ze-lt"><span class="lbl">${titel}</span>
-        <span class="ze-mini" data-min="${feld}">${esc(hinweis)}</span></span>
-      ${extra || ""}
+      <span class="lbl">${titel}</span>
       <div class="ze-spin">
         <button class="ze-spinb" data-act="zespin" data-feld="${feld}" data-d="-${schritt}"
           ${wert <= min ? "disabled" : ""} aria-label="weniger">–</button>
@@ -2980,6 +2978,7 @@ function zeEditHtml(){
           inputmode="numeric" aria-label="${titel} in Stunden und Minuten">
         <button class="ze-spinb" data-act="zespin" data-feld="${feld}" data-d="${schritt}" aria-label="mehr">+</button>
       </div>
+      ${knopf}
     </div>`;
 
   if(zu) return `<div class="ze-edit">
@@ -3033,9 +3032,10 @@ function zeEditHtml(){
       <div><label class="lbl" for="ze-e">Ende</label>
         <input class="field ze-t" id="ze-e" type="time" data-ze="ends" value="${esc(f.ends)}"></div>
     </div>
-    ${spin("brk", f.brk, 5, c.req, "Pause", zeMinText("brk", c), "")}
-    ${per.can_lead ? spin("lead", Math.min(f.lead, netMax), 15, 0, "Davon Schichtleitung",
-      zeMinText("lead", c), `<button class="btn sm" data-act="zeall">ganze Schicht</button>`) : ""}
+    ${spin("brk", f.brk, 5, c.req, "Pause", `<button class="ze-kurz" data-act="zeauto"
+      ${zeAutoGeht(f, c) ? "" : "disabled"} title="Pflichtpause eintragen und das Ende um die Pause verlängern">Auto</button>`)}
+    ${per.can_lead ? spin("lead", Math.min(f.lead, netMax), 15, 0, "Schichtleitung",
+      `<button class="ze-kurz" data-act="zeall" title="Die ganze Arbeitszeit als Schichtleitung">Max</button>`) : ""}
     <div>
       <label class="lbl" for="ze-n">${buero ? "Anmerkung des Büros" : "Anmerkung (freiwillig)"}</label>
       <input class="field" id="ze-n" data-ze="note" value="${esc(f.note)}"
@@ -3074,7 +3074,11 @@ function zePatchEdit(){
   const c = zeCalc(zeYmd(f.d), f.starts, f.ends, f.brk, f.lead);
   const box = document.querySelector(".ze-edit .ze-calc");
   if(box) box.innerHTML = zeCalcHtml(f);
-  document.querySelectorAll(".ze-edit .ze-mini").forEach(p => { p.textContent = zeMinText(p.dataset.min, c); });
+  const auto = document.querySelector('.ze-edit [data-act="zeauto"]');
+  if(auto) auto.disabled = !zeAutoGeht(f, c);
+  /* „Auto“ hat das Ende verschoben: das Feld zeigt es */
+  const ende = document.querySelector('.ze-edit [data-ze="ends"]');
+  if(ende && document.activeElement !== ende && ende.value !== f.ends) ende.value = f.ends;
   document.querySelectorAll(".ze-edit .ze-spinv").forEach(inp => {
     const feld = inp.dataset.ze;
     if(document.activeElement === inp) return;              // nicht beim Tippen dazwischenfahren
@@ -3744,6 +3748,19 @@ async function zeClick(act, el){
       zePatchEdit();
       return true;
     }
+    case "zeauto": {
+      const f = ui.zeForm;
+      if(!f) return true;
+      const c = zeCalc(zeYmd(f.d), f.starts, f.ends, 0, 0);
+      if(!zeAutoGeht(f, c)) return true;
+      const pause = zeAutoPause(c.gross);
+      f.brk = pause;
+      f.brkHand = true;
+      f.ends = zeUhrPlus(f.ends, pause);
+      f.autoFuer = zeAutoStand(f);
+      zePatchEdit();
+      return true;
+    }
     case "zeall": {
       if(!ui.zeForm) return true;
       const c = zeCalc(zeYmd(ui.zeForm.d), ui.zeForm.starts, ui.zeForm.ends, ui.zeForm.brk, 0);
@@ -4105,9 +4122,9 @@ function hilfeMitarbeiter(){
           <div><span class="lbl">Beginn</span><span class="field ze-t h-feld">19:00</span></div>
           <div><span class="lbl">Ende</span><span class="field ze-t h-feld">04:30</span></div>
         </div>
-        <div class="ze-line"><span class="ze-lt"><span class="lbl">Pause</span>
-          <span class="ze-mini">Mindestens 0:45 (Schicht über 9 Std.).</span></span>
-          <div class="ze-spin"><span class="ze-spinb h-feld">–</span><span class="ze-spinv h-feld">0:45</span><span class="ze-spinb h-feld">+</span></div></div>
+        <div class="ze-line"><span class="lbl">Pause</span>
+          <div class="ze-spin"><span class="ze-spinb h-feld">–</span><span class="ze-spinv h-feld">0:45</span><span class="ze-spinb h-feld">+</span></div>
+          <span class="ze-kurz h-feld">Auto</span></div>
         <div class="ze-calc"><b>8:45 Std</b> netto<i>brutto 9:30 · Pause 0:45 · Ende am Folgetag</i></div>
         <div class="ze-btns"><span class="btn primary">✓ Änderung speichern</span><span class="btn ze-x">✕</span></div>
       </div></div>`,
@@ -4288,9 +4305,12 @@ function hilfeBuero(){
         ändern — erst über <b>Bestätigung zurücknehmen</b> im Editor der Schicht.</li>
     </ul>
     <h3>Pause, Schichtleitung, Zeitumstellung</h3>
-    <p>Die Pflichtpause setzt die App von selbst: über 6 Stunden 30 Minuten, über 9 Stunden 45. Bei Leuten, die
-      Schichtleitung machen dürfen, trägst du ein, wie viel der Arbeitszeit Schichtleitung war — mit
-      <b>ganze Schicht</b> in einem Tipp. Die Nacht der Zeitumstellung rechnet die App richtig.</p>`)}
+    <p>Trag Beginn und Ende der reinen Arbeit ein und tippe bei der Pause auf <b>Auto</b>: Die App trägt die
+      Pflichtpause ein (über 6 Stunden 30 Minuten, über 9 Stunden 45) und verlängert das Ende um genau diese
+      Pause. Aus 19:00–02:00 wird so 19:00–02:30 mit 0:30 Pause, die Arbeitszeit bleibt 7 Stunden. Mit – und +
+      stellst du die Pause von Hand; kürzer als die Pflichtpause geht nicht. Bei Leuten, die Schichtleitung
+      machen dürfen, trägst du ein, wie viel der Arbeitszeit Schichtleitung war — <b>Max</b> setzt die ganze
+      Schicht. Die Nacht der Zeitumstellung rechnet die App richtig.</p>`)}
 
   ${hTeil("hb-ab", "3 · Abschluss und CSV", `
     ${hFig(`<ul class="za-chk">
