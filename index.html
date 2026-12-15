@@ -608,6 +608,7 @@ button.ze-h:disabled{cursor:not-allowed}
 /* Alle Felder im Editor bleiben Tippflächen — auch das Auswahlfeld für
    die Person, das sonst flacher ausfällt als ein Knopf. */
 .ze-edit .field{min-height:46px}
+.ze-edit select.field{font-size:15px}
 /* Pause und Schichtleitung: Beschriftung, Stellfläche, Knopf. Feste
    Spalten, damit die beiden Zeilen genau untereinander stehen. */
 .ze-line{display:grid; grid-template-columns:minmax(0, 1fr) auto 54px; align-items:center; gap:8px}
@@ -1035,7 +1036,7 @@ const IC_FARBE = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
 const THEME_KEY = "rennbahn_theme";
 
 /* Stand dieser Fassung — wird unten auf jeder Ansicht angezeigt */
-const PATCH_AM  = "15.12.2026 um 21:38 Uhr";
+const PATCH_AM  = "15.12.2026 um 22:14 Uhr";
 const PATCH_VON = "D. Henrich";
 
 /* VB-ANFANG — Nutzungsvereinbarung. Der Text steht genau einmal hier:
@@ -2932,7 +2933,6 @@ function zeCalcHtml(f){
   const extra = [];
   if(c.gross !== c.uhr) extra.push("Zeitumstellung " + (c.gross > c.uhr ? "+" : "−")
     + zeHM(Math.abs(c.gross - c.uhr)) + " eingerechnet");
-  if(c.folgetag) extra.push("Ende am Folgetag");
   return `<b>${zeHM(c.net)} Std</b> netto`
     + `<i>brutto ${zeHM(c.gross)} · Pause ${zeHM(c.pause)}`
     + (c.sl ? ` · normal ${zeHM(c.normal)} · Schichtleitung ${zeHM(c.sl)}` : "")
@@ -3036,11 +3036,11 @@ function zeEditHtml(){
       ${zeAutoGeht(f, c) ? "" : "disabled"} title="Pflichtpause eintragen und das Ende um die Pause verlängern">Auto</button>`)}
     ${per.can_lead ? spin("lead", Math.min(f.lead, netMax), 15, 0, "Schichtleitung",
       `<button class="ze-kurz" data-act="zeall" title="Die ganze Arbeitszeit als Schichtleitung">Max</button>`) : ""}
-    <div>
-      <label class="lbl" for="ze-n">${buero ? "Anmerkung des Büros" : "Anmerkung (freiwillig)"}</label>
+    ${buero ? "" : `<div>
+      <label class="lbl" for="ze-n">Anmerkung (freiwillig)</label>
       <input class="field" id="ze-n" data-ze="note" value="${esc(f.note)}"
-        placeholder="${buero ? "wird dem Mitarbeiter angezeigt" : "zum Beispiel: länger geblieben"}">
-    </div>
+        placeholder="zum Beispiel: länger geblieben">
+    </div>`}
     <div class="ze-calc">${zeCalcHtml(f)}</div>
     <div class="ze-btns">
       <button class="btn primary" data-act="zesave"
@@ -4125,7 +4125,7 @@ function hilfeMitarbeiter(){
         <div class="ze-line"><span class="lbl">Pause</span>
           <div class="ze-spin"><span class="ze-spinb h-feld">–</span><span class="ze-spinv h-feld">0:45</span><span class="ze-spinb h-feld">+</span></div>
           <span class="ze-kurz h-feld">Auto</span></div>
-        <div class="ze-calc"><b>8:45 Std</b> netto<i>brutto 9:30 · Pause 0:45 · Ende am Folgetag</i></div>
+        <div class="ze-calc"><b>8:45 Std</b> netto<i>brutto 9:30 · Pause 0:45</i></div>
         <div class="ze-btns"><span class="btn primary">✓ Änderung speichern</span><span class="btn ze-x">✕</span></div>
       </div></div>`,
       `Die Pause rechnet die App nach dem Arbeitszeitgesetz mit: über 6 Stunden mindestens 30 Minuten, über
