@@ -1,0 +1,9 @@
+{
+  // Website der Bar Rennbahn: Cloudflare veröffentlicht den Ordner "website"
+  // unter bar-rennbahn.de, sobald sich in diesem Zweig etwas ändert.
+  "name": "little-bonus-09f8",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./website" },
+  "workers_dev": false,
+  "preview_urls": false
+}

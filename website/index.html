@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Bar Rennbahn Schwabing</title>
+<meta name="description" content="Bar Rennbahn Schwabing, Feilitzschstraße 12, München. Dienstag bis Samstag ab 19 Uhr, montags PubQuiz.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bar Rennbahn Schwabing">
+<meta property="og:description" content="Schwabinger Nächte seit 1989. Dienstag bis Samstag ab 19 Uhr, montags PubQuiz.">
+<meta property="og:image" content="https://bar-rennbahn.de/vorschau.png">
+<meta property="og:url" content="https://bar-rennbahn.de/">
+<link rel="canonical" href="https://bar-rennbahn.de/">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070E26">
+<style>
+@font-face{font-family:"Tilt Neon";src:url(fonts/tilt-neon.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Playfair Display";font-style:italic;src:url(fonts/playfair-italic.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Rennbahn Ziffern";src:url(fonts/ziffern.woff2) format("woff2");font-display:swap;unicode-range:U+30-39}
+:root{color-scheme:dark;--grund:#070E26;--flaeche:#0F183A;--glut:#3D1E0C;--orange:#FF7508;--amber:#FFB35C;--rot:#FF3B4E;--creme:#F3E9DC;--sand:#E4DACD;--sand2:#CFC6BA;--schiefer:#313E73;--rand:max(5vw,20px)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--grund);scroll-padding-top:90px}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:radial-gradient(900px 620px at 100% 0,rgba(61,30,12,.75),transparent 70%) no-repeat var(--grund);color:var(--sand);font:17px/1.55 "Tilt Neon",Arial,sans-serif;font-synthesis:none;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}ul{list-style:none}img{max-width:100%;height:auto;display:block}
+h1,h2,h3{font-weight:400;color:var(--creme);line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,48px)}h1:focus{outline:0}h2{font-size:26px}h3{font-size:20px}
+a{color:var(--creme);text-decoration:none}a:hover{color:var(--amber)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:4px;border-radius:6px}
+.wrap{width:100%;max-width:calc(1040px + 2*var(--rand));margin-inline:auto;padding-inline:var(--rand)}
+.claim{font-family:"Playfair Display",Georgia,serif;font-style:italic;color:var(--creme);font-size:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:10px 26px;border:1px solid var(--orange);border-radius:999px;background:none;color:var(--orange);font:inherit;text-decoration:none;cursor:pointer}.btn:hover{border-color:var(--amber);color:var(--amber)}
+.zeilen>div{display:flex;justify-content:space-between;gap:6px 24px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--schiefer)}
+.zeilen dt{color:var(--amber);flex:none}.zeilen dd{color:var(--creme);text-align:right;overflow-wrap:anywhere}
+.punkte li{position:relative;padding-left:24px;margin-top:12px}.punkte li::before{content:"";position:absolute;left:2px;top:.58em;width:8px;height:8px;border-radius:50%;background:var(--orange)}
+main{flex:1;display:flex;flex-direction:column}
+.page{padding-block:clamp(36px,6vw,72px) clamp(56px,7vw,96px)}html.js .page:not(.on){display:none}
+.kopfteil{margin-bottom:clamp(28px,4vw,44px)}.kopfteil p{max-width:62ch;margin-top:14px}
+.zwei{display:grid;grid-template-columns:1fr 1.15fr;gap:40px clamp(36px,7vw,88px);align-items:start}
+@media(max-width:800px){.zwei{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:rgba(7,14,38,.95);border-bottom:1px solid var(--schiefer)}
+.top .wrap{display:flex;align-items:center;min-height:68px;gap:24px}
+.top .logo{margin-left:-9px;flex:none}.top .logo img{width:132px}
+.top nav{margin-left:auto;display:flex;gap:clamp(18px,3vw,34px)}
+.top nav a{display:flex;align-items:center;min-height:44px;color:var(--sand);text-decoration:none;white-space:nowrap}.top nav a:hover,.top nav a[aria-current]{color:var(--amber)}
+.auf{display:none;margin-left:auto;width:48px;height:48px;margin-right:-11px;padding:0 11px;background:none;border:0;cursor:pointer}.auf i{display:block;height:2px;margin:5px 0;border-radius:2px;background:var(--creme);transition:transform .2s,opacity .2s}
+.offen .auf i:nth-child(1){transform:translateY(7px) rotate(45deg)}.offen .auf i:nth-child(2){opacity:0}.offen .auf i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+/* --d: Abstand der Neonroehre im Logo zum oberen Rand, gilt unten auch fuer Menueknopf und "Jetzt reservieren" */
+@media(max-width:800px){:root{--d:calc(27px + 0.08*min(420px,100vw - 2*var(--rand)))}}
+@media(max-width:700px){
+ .auf{display:block;position:fixed;right:var(--rand);bottom:var(--d);width:46px;height:46px;margin:0;padding:0 13px;border:1px solid var(--schiefer);border-radius:50%;background:var(--flaeche);box-shadow:0 6px 22px rgba(0,0,0,.45)}
+ .top nav{display:none;position:fixed;right:var(--rand);bottom:calc(var(--d) + 58px);width:220px;flex-direction:column;gap:0;padding:8px 22px;border:1px solid var(--schiefer);border-radius:18px;background:var(--flaeche);box-shadow:0 10px 34px rgba(0,0,0,.5)}
+ .top.offen nav{display:flex}.top nav a{min-height:52px}.top nav a+a{border-top:1px solid var(--schiefer)}
+}
+</style>
+<header class="top" id="top"><div class="wrap">
+  <a class="logo" href="#home"><img src="img/logo-klein.webp" width="560" height="157" alt="Rennbahn Schwabing, zur Startseite"></a>
+  <button class="auf" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menü"><i></i><i></i><i></i></button>
+  <nav id="nav" aria-label="Hauptmenü"><a href="#home">Home</a><a href="#drinks">Drinks</a><a href="#pubquiz">PubQuiz</a><a href="#reservierung">Reservierung</a></nav>
+</div></header>
+
+<main>
+
+<!-- ======================= HOME ======================= -->
+<section class="page on" data-page="home" data-titel="Bar Rennbahn Schwabing">
+<style>
+[data-page=home].on{margin-block:auto}.start{align-items:center}.start h1 img{width:min(420px,100%);translate:-8.25% 0;animation:an 2.6s linear 1}@keyframes an{0%,6%,10%,20%,27%,31%,64%,66%{opacity:.16}7%,9%,21%,26%,32%,44%,50%,63%,67%,78%,84%,100%{opacity:1}47%{opacity:.4}81%{opacity:.55}}html:has([data-page=home].on) .top{position:relative;background:none;border-color:transparent}html:has([data-page=home].on) .top .logo{visibility:hidden}
+.start .claim{margin-top:6px;position:relative;top:-12px}.start .res{display:inline-flex;align-items:center;min-height:44px;margin-top:20px;color:var(--orange);text-decoration:none}.start .res:hover{color:var(--amber)}.start .zeilen>div{padding-block:18px;align-items:center}.start .zeilen dd{white-space:nowrap}
+@media(max-width:800px){[data-page=home].on{flex:1;display:flex;margin-block:0;min-height:max(100svh - 68px,448px);padding-block:32px calc(var(--d) + 2px)}.start{display:flex;flex-direction:column;align-items:stretch;gap:0}.start>div{display:contents}.start h1{position:relative;top:-74px}.start .claim{top:-86px}.start .zeilen{position:absolute;left:var(--rand);right:var(--rand);top:max(50svh - 108px,176px)}.start .zeilen>div{gap:8px}.start .zeilen>div:last-child{border:0}.start .res{order:1;align-self:flex-start;margin-top:auto}}
+</style>
+<div class="wrap zwei start">
+  <div>
+    <h1 tabindex="-1"><img src="img/logo.webp" width="1600" height="447" alt="Rennbahn"></h1>
+    <p class="claim">Schwabinger Nächte seit 1989</p>
+    <a class="res" href="#reservierung">Jetzt reservieren</a>
+  </div>
+  <dl class="zeilen">
+    <div><dt>Montags</dt><dd><a href="#pubquiz">PubQuiz!</a> 19 Uhr</dd></div>
+    <div><dt>Dienstag bis Samstag</dt><dd>ab 19 Uhr</dd></div>
+    <div><dt>Hier findest du uns</dt><dd><a href="https://www.google.de/maps/place/Feilitzschstra%C3%9Fe+12,+80802+M%C3%BCnchen/" target="_blank" rel="noopener">Feilitzschstr.&nbsp;12,<br>80802&nbsp;München</a></dd></div>
+  </dl>
+</div>
+</section>
+
+<!-- ======================= DRINKS ======================= -->
+<section class="page" data-page="drinks" data-titel="Drinks">
+<style>
+.preis{white-space:nowrap;font-size:min(17px,3.7vw)}.liste{columns:2;column-gap:clamp(36px,7vw,88px)}.kat{break-inside:avoid;padding-bottom:40px}
+.kat h2{padding-bottom:10px;margin-bottom:8px;border-bottom:1px solid var(--schiefer)}
+.kat li{display:grid;grid-template-columns:1fr 54px 78px;gap:10px;align-items:baseline;padding:7px 0}
+.kat .n{color:var(--creme);line-height:1.35}.kat small{display:block;font-size:15px;color:var(--sand2)}.kat .v{text-align:right;font-size:15px;color:var(--sand2);white-space:nowrap}.kat .p{text-align:right;color:var(--amber);white-space:nowrap}
+@media(max-width:800px){.liste{columns:1}}
+</style>
+<div class="wrap">
+  <div class="kopfteil"><h1 tabindex="-1">Drinks</h1><p class="preis">Alle Preise inklusive Mehrwertsteuer, exklusive Tip.</p></div>
+  <div class="liste">
+    <section class="kat">
+      <h2>Bier</h2>
+      <ul>
+        <li><span class="n">Helles / Radler<small>vom Fass</small></span><span class="v">0,4 L</span><span class="p">4,10 €</span></li>
+        <li><span class="n">Weißbier<small>Flasche: hell, dunkel, alkoholfrei</small></span><span class="v">0,5 L</span><span class="p">4,80 €</span></li>
+        <li><span class="n">Pils<small>„Onkel Jacob“</small></span><span class="v">0,33 L</span><span class="p">3,80 €</span></li>
+        <li><span class="n">Alkoholfreies Helles<small>Paulaner alkoholfrei</small></span><span class="v">0,5 L</span><span class="p">4,80 €</span></li>
+        <li><span class="n">Desperados<small>Bier mit Tequilageschmack</small></span><span class="v">0,33 L</span><span class="p">4,50 €</span></li>
+      </ul>
+    </section>
+    <section class="kat">
+      <h2>Wein &amp; Co</h2>
+      <ul>
+        <li><span class="n">Weißwein<small>Weiß- &amp; Grauburgunder, Riesling, Blanc de Noirs</small></span><span class="v">0,2 L</span><span class="p">7,50 €</span></li>
+        <li><span class="n">Roséwein<small>Cuvée Rosé</small></span><span class="v">0,2 L</span><span class="p">7,50 €</span></li>
+        <li><span class="n">Weißweinschorle<small>Riesling &amp; Soda</small></span><span class="v">0,3 L</span><span class="p">7,00 €</span></li>
+        <li><span class="n">Prosecco<small>Soligo Spumante Extra Dry D.O.C.</small></span><span class="v">0,1 L</span><span class="p">5,00 €</span></li>
+      </ul>
+    </section>
+    <section class="kat">
+      <h2>Spritz</h2>
+      <ul>
+        <li><span class="n">Spritz Classics<small>Fiero, Aperol, Campari oder Sarti Rosa</small></span><span class="v">0,3 L</span><span class="p">8,00 €</span></li>
+        <li><span class="n">Campari Amalfi<small>Campari, Bitter Lemon, Prosecco</small></span><span class="v">0,3 L</span><span class="p">8,00 €</span></li>
+        <li><span class="n">Lillet Wildberry<small>Lillet, Wildberry, Soda</small></span><span class="v">0,3 L</span><span class="p">8,00 €</span></li>
+        <li><span class="n">Vibrante Spritz<small>alkoholfrei: Vibrante, Tonic, Soda</small></span><span class="v">0,3 L</span><span class="p">8,00 €</span></li>
+      </ul>
+    </section>
+    <section class="kat">
+      <h2>Longdrinks &amp; Cocktails</h2>
+      <ul>
+        <li><span class="n">Gin<small>Bombay Sapphire, Duke (+2 €), Monkey 47 (+3 €)</small></span><span class="v">4 cl</span><span class="p">6,00 €</span></li>
+        <li><span class="n">Vodka<small>42 Below</small></span><span class="v">4 cl</span><span class="p">6,00 €</span></li>
+        <li><span class="n">Rum<small>Bacardi Carta Oro, Bacardi 4 Years (+2 €)</small></span><span class="v">4 cl</span><span class="p">6,00 €</span></li>
+        <li><span class="n">Whiskey<small>Jack Daniel’s</small></span><span class="v">4 cl</span><span class="p">6,00 €</span></li>
+        <li><span class="n">+ Beigetränk<small>Tonic, Lemon, Ginger Ale, Cola, Red Bull (+1 €)</small></span><span class="v">0,2 L</span><span class="p">3,50 €</span></li>
+        <li><span class="n">Cuba Libre<small>Bacardi Carta Oro, Cola, Limetten</small></span><span class="v">0,3 L</span><span class="p">11,00 €</span></li>
+        <li><span class="n">Moscow Mule<small>Vodka, Spicy Ginger, Limette, Gurke</small></span><span class="v">0,3 L</span><span class="p">11,00 €</span></li>
+        <li><span class="n">Negroni<small>Martini Rosso, Gin, Campari</small></span><span class="v">0,2 L</span><span class="p">11,00 €</span></li>
+        <li><span class="n">Aperol Sour<small>Aperol, Zitronen- und Orangensaft, Zuckersirup</small></span><span class="v">0,2 L</span><span class="p">11,00 €</span></li>
+        <li><span class="n">Whiskey Sour<small>Whiskey, Zitronensaft, Zuckersirup</small></span><span class="v">0,2 L</span><span class="p">11,00 €</span></li>
+      </ul>
+    </section>
+    <section class="kat">
+      <h2>Softs</h2>
+      <ul>
+        <li><span class="n">Tafelwasser<small>mit Kohlensäure</small></span><span class="v">0,4 L</span><span class="p">3,50 €</span></li>
+        <li><span class="n">Spezi<small>Maierbräu Spezi</small></span><span class="v">0,4 L</span><span class="p">4,00 €</span></li>
+        <li><span class="n">Schorlen<small>Apfel, Maracuja oder Johannisbeere</small></span><span class="v">0,4 L</span><span class="p">4,00 €</span></li>
+        <li><span class="n">Softs<small>Tonic, Lemon, Ginger Ale, Cola (Zero)</small></span><span class="v">0,2 L</span><span class="p">3,50 €</span></li>
+        <li><span class="n">Red Bull<small>Energydrink</small></span><span class="v">0,25 L</span><span class="p">4,50 €</span></li>
+      </ul>
+    </section>
+    <section class="kat">
+      <h2>Whiskey &amp; Shots</h2>
+      <ul>
+        <li><span class="n">Whiskey<small>divers</small></span><span class="v">4 cl</span><span class="p">ab 7,50 €</span></li>
+        <li><span class="n">Erdbeerlimes<small>Hausspezialität</small></span><span class="v">6 cl</span><span class="p">3,50 €</span></li>
+        <li><span class="n">Mexikaner<small>Hausspezialität</small></span><span class="v">2 cl</span><span class="p">3,00 €</span></li>
+        <li><span class="n">Absinth, Baileys, Martini</span><span class="v">4 cl</span><span class="p">4,00 €</span></li>
+        <li><span class="n">Averna, Branca Menta, Frangelico, Jägermeister, Obstler, Willy, Ramazzotti, Ouzo, Sambuca, Tequila (silver/gold)</span><span class="v">2 cl</span><span class="p">3,50 €</span></li>
+      </ul>
+    </section>
+  </div>
+  <p>Für Informationen über enthaltene kennzeichnungspflichtige Stoffe und Allergene wende dich gerne an das Personal.</p>
+</div>
+</section>
+
+<!-- ======================= PUBQUIZ ======================= -->
+<section class="page" data-page="pubquiz" data-titel="PubQuiz">
+<style>
+.form{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:clamp(20px,3.4vw,34px);border-radius:16px;background:var(--flaeche)}
+.form>*{grid-column:1/-1}.form>.h{grid-column:span 1}
+.form label{display:block;color:var(--creme);margin-bottom:6px}.form label i,.pflicht i{color:var(--rot);font-style:normal}
+.form input,.form select,.form textarea{width:100%;min-height:48px;padding:10px 14px;border:1px solid #6272A8;border-radius:10px;background:var(--grund);color:var(--creme);font:inherit;color-scheme:dark}
+.form textarea{min-height:92px;resize:vertical;display:block}.form ::placeholder{color:#8f96ad}.form :user-invalid{border-color:var(--rot)}
+.form .hin{color:var(--amber)}.form .hin:empty,.ok:empty{display:none}.form .btn{justify-self:start}.pflicht{font-size:15px;color:var(--sand2)}.form .leer{position:absolute;left:-9999px}.ok.nein{color:#FF9A8F}.form.fertig>*:not(h2):not(.ok){display:none}.ok{color:var(--amber);overflow-wrap:anywhere}
+@media(max-width:520px){.form>.h{grid-column:1/-1}.form .btn{justify-self:stretch}}
+#q-datum{font-family:"Rennbahn Ziffern","Tilt Neon",Arial,sans-serif}
+.quiz>div>*+h2{margin-top:36px}.quiz h2+p,.quiz h2+dl{margin-top:8px}.quiz .bes{margin-top:18px}.quiz .bes+p{margin-top:4px}
+.termine>div{display:block;padding:14px 0 8px}.termine dd{display:flex;gap:6px;margin:2px 0 0 -10px}
+.tag{min-width:44px;min-height:44px;padding:0 6px;border:0;border-radius:10px;background:none;color:var(--creme);font:inherit;cursor:pointer}.tag:hover{color:var(--amber)}.tag[aria-pressed=true]{color:var(--amber)}.tag:disabled{color:#8f96ad;text-decoration:line-through;cursor:default}
+</style>
+<div class="wrap">
+  <div class="kopfteil"><h1 tabindex="-1">PubQuiz</h1><p style="font-size:20px;line-height:1.45">Welcome to Rennbahn PubQuiz!</p></div>
+  <div class="zwei quiz">
+    <div>
+      <h2>Infos</h2>
+      <dl class="zeilen">
+        <div><dt>Wann</dt><dd>Montags</dd></div><div><dt>Teamgrößen</dt><dd>2–5 Personen</dd></div><div><dt>Eintritt</dt><dd>6 Euro</dd></div><div><dt>Einlass</dt><dd>18 Uhr</dd></div><div><dt>Beginn</dt><dd>19 Uhr</dd></div>
+      </dl>
+      <h3 class="bes">Normal Quiz</h3><p>Von Popkultur bis Geschichte, von Sport bis Wissenschaft – gemischte Fragen für jedes Team und jedes Wissenslevel.</p>
+      <h3 class="bes">Special Quiz</h3><p>Ein Themenabend für Kenner: Wer sich auskennt, kann hier glänzen.</p>
+      <h2>Termine &amp; Quizzes</h2><p>Aktuell alles Normal Quiz. Tippt auf euren Termin.</p>
+      <dl class="zeilen termine">
+      <div><dt>Januar 2027</dt><dd><button type="button" class="tag" data-d="2027-01-18" aria-label="18. Januar 2027, Normal Quiz">18.</button><button type="button" class="tag" data-d="2027-01-25" aria-label="25. Januar 2027, Normal Quiz">25.</button></dd></div>
+      <div><dt>Februar 2027</dt><dd><button type="button" class="tag" data-d="2027-02-01" aria-label="1. Februar 2027, Normal Quiz">1.</button><button type="button" class="tag" data-d="2027-02-08" aria-label="8. Februar 2027, Normal Quiz">8.</button><button type="button" class="tag" data-d="2027-02-15" aria-label="15. Februar 2027, Normal Quiz">15.</button><button type="button" class="tag" data-d="2027-02-22" aria-label="22. Februar 2027, Normal Quiz">22.</button></dd></div>
+      <div><dt>März 2027</dt><dd><button type="button" class="tag" data-d="2027-03-01" aria-label="1. März 2027, Normal Quiz">1.</button><button type="button" class="tag" data-d="2027-03-08" aria-label="8. März 2027, Normal Quiz">8.</button><button type="button" class="tag" data-d="2027-03-15" aria-label="15. März 2027, Normal Quiz">15.</button><button type="button" class="tag" data-d="2027-03-22" aria-label="22. März 2027, Normal Quiz">22.</button><button type="button" class="tag" data-d="2027-03-29" aria-label="29. März 2027, Normal Quiz">29.</button></dd></div>
+      <div><dt>April 2027</dt><dd><button type="button" class="tag" data-d="2027-04-05" aria-label="5. April 2027, Normal Quiz">5.</button><button type="button" class="tag" data-d="2027-04-12" aria-label="12. April 2027, Normal Quiz">12.</button><button type="button" class="tag" data-d="2027-04-19" aria-label="19. April 2027, Normal Quiz">19.</button><button type="button" class="tag" data-d="2027-04-26" aria-label="26. April 2027, Normal Quiz">26.</button></dd></div>
+      <div><dt>Mai 2027</dt><dd><button type="button" class="tag" data-d="2027-05-03" aria-label="3. Mai 2027, Normal Quiz">3.</button><button type="button" class="tag" data-d="2027-05-10" aria-label="10. Mai 2027, Normal Quiz">10.</button><button type="button" class="tag" data-d="2027-05-17" aria-label="17. Mai 2027, Normal Quiz">17.</button><button type="button" class="tag" data-d="2027-05-24" aria-label="24. Mai 2027, Normal Quiz">24.</button><button type="button" class="tag" data-d="2027-05-31" aria-label="31. Mai 2027, Normal Quiz">31.</button></dd></div>
+      </dl>
+    </div>
+    <form class="form" id="f-quiz">
+      <h2>Anmeldung</h2>
+      <ul class="punkte"><li style="margin-top:0">Die Reservierung gilt erst mit einer Zusage von uns per Mail</li><li>Solltet ihr eure Reservierung nicht wahrnehmen können, sagt bitte ab</li></ul>
+      <div><label for="q-datum">PubQuiz-Datum <i>*</i></label><select id="q-datum" required><option value="2027-01-18">18.01.2027 – Normal Quiz</option><option value="2027-01-25">25.01.2027 – Normal Quiz</option><option value="2027-02-01">01.02.2027 – Normal Quiz</option><option value="2027-02-08">08.02.2027 – Normal Quiz</option><option value="2027-02-15">15.02.2027 – Normal Quiz</option><option value="2027-02-22">22.02.2027 – Normal Quiz</option><option value="2027-03-01">01.03.2027 – Normal Quiz</option><option value="2027-03-08">08.03.2027 – Normal Quiz</option><option value="2027-03-15">15.03.2027 – Normal Quiz</option><option value="2027-03-22">22.03.2027 – Normal Quiz</option><option value="2027-03-29">29.03.2027 – Normal Quiz</option><option value="2027-04-05">05.04.2027 – Normal Quiz</option><option value="2027-04-12">12.04.2027 – Normal Quiz</option><option value="2027-04-19">19.04.2027 – Normal Quiz</option><option value="2027-04-26">26.04.2027 – Normal Quiz</option><option value="2027-05-03">03.05.2027 – Normal Quiz</option><option value="2027-05-10">10.05.2027 – Normal Quiz</option><option value="2027-05-17">17.05.2027 – Normal Quiz</option><option value="2027-05-24">24.05.2027 – Normal Quiz</option><option value="2027-05-31">31.05.2027 – Normal Quiz</option></select></div>
+      <div><label for="q-team">Teamname <i>*</i></label><input id="q-team" type="text" maxlength="60" required></div>
+      <div><label for="q-anzahl">Anzahl Teammitglieder <i>*</i></label><select id="q-anzahl" required><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      <div><label for="q-mail">E-Mail <i>*</i></label><input id="q-mail" type="email" autocomplete="email" required></div>
+      <div><label for="q-sonst">Sonstiges</label><textarea id="q-sonst" maxlength="1000"></textarea></div>
+      <p>Es gilt unsere <a href="#datenschutz">Datenschutzerklärung</a>. Wir freuen uns auf euch!</p>
+      <div class="leer" aria-hidden="true"><label>Webseite<input type="text" name="webseite" tabindex="-1" autocomplete="off"></label></div>
+      <button class="btn" type="submit">Team anmelden</button><p class="ok" role="status"></p>
+      <p class="pflicht">Bitte die mit <i>*</i> gekennzeichneten Felder ausfüllen.</p>
+    </form>
+  </div>
+</div>
+</section>
+
+<!-- ======================= RESERVIERUNG ======================= -->
+<section class="page" data-page="reservierung" data-titel="Reservierung">
+<style>.res-text>p{margin-top:16px;max-width:52ch}.res-text h1+p{font-size:20px;line-height:1.45;color:var(--creme)}.res-text h1+p+p{margin-top:32px}.res-text h2{margin-top:34px;font-size:22px}.res-text h2+p{margin-top:8px}.res-text .freu{margin-top:28px;font-size:24px;color:var(--amber)}.res-text a{overflow-wrap:anywhere}</style>
+<div class="wrap zwei">
+  <div class="res-text">
+    <h1 tabindex="-1">Reservierung</h1>
+    <p>Ob ein Abend mit den Freunden, ein Geburtstag, ein Abschluss, die Weihnachtsfeier oder ein anderer Anlass: <span style="color:var(--amber)">Feiert gerne bei uns!</span></p>
+    <p>Reserviert gerne einfach über das Formular.<br>Ihr plant eine größere Feier und wollt vorab ein paar Infos austauschen? Dann meldet euch gerne per <a href="mailto:reservierungen.rennbahn@googlemail.com" style="color:var(--amber)">Mail</a>.</p>
+    <h2>Hunger?</h2>
+    <p>Bei uns könnt ihr auf Anfrage Pizza von unserer heiß geliebten Pizzeria nebenan bestellen. Wenn ihr auf etwas anderes Lust habt, könnt ihr das gerne selbst mitbringen.</p>
+    <h2>Gut zu wissen</h2>
+    <ul class="punkte">
+      <li>Reservieren könnt ihr Plätze im Innenbereich.</li>
+      <li>Wir bestätigen euch die Reservierung per Mail. Erst dann ist sie gültig.</li>
+      <li>Ab 15 Personen bitten wir um eine Anzahlung von 10 € pro Person, ganz easy per PayPal. Leider bleiben immer wieder Gruppen ohne Absage weg.</li>
+    </ul>
+    <p class="freu">Wir freuen uns auf euch!</p>
+  </div>
+  <form class="form" id="f-res">
+    <div><label for="r-name">Name <i>*</i></label><input id="r-name" type="text" maxlength="60" autocomplete="name" required></div>
+    <div><label for="r-anzahl">Anzahl Personen <i>*</i></label><input id="r-anzahl" type="number" inputmode="numeric" min="1" max="100" value="1" required></div>
+    <div class="h"><label for="r-datum">Datum <i>*</i></label><input id="r-datum" type="date" required></div>
+    <div class="h"><label for="r-zeit">Uhrzeit <i>*</i></label><select id="r-zeit" required><option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option></select></div>
+    <p class="hin" id="r-hin" role="status"></p>
+    <p>Bitte gebt auch eure Kontaktdaten ein, damit wir euch erreichen können, falls sich Änderungen ergeben:</p>
+    <div><label for="r-mail">E-Mail <i>*</i></label><input id="r-mail" type="email" autocomplete="email" required></div>
+    <div><label for="r-tel">Telefonnummer <i>*</i></label><input id="r-tel" type="tel" maxlength="40" autocomplete="tel" required></div>
+    <div><label for="r-text">Nachricht (optional)</label><textarea id="r-text" maxlength="1000"></textarea></div>
+    <p>Es gilt unsere <a href="#datenschutz">Datenschutzerklärung</a>.</p>
+    <div class="leer" aria-hidden="true"><label>Webseite<input type="text" name="webseite" tabindex="-1" autocomplete="off"></label></div>
+    <button class="btn" type="submit">Anfrage senden</button><p class="ok" role="status"></p>
+    <p class="pflicht">Bitte die mit <i>*</i> gekennzeichneten Felder ausfüllen.</p>
+  </form>
+</div>
+</section>
+
+<!-- ======================= ABSAGEN (nur ueber den Link in der Zusage) ======================= -->
+<section class="page" data-page="absagen" data-titel="Reservierung absagen">
+<div class="wrap">
+  <div class="kopfteil"><h1 tabindex="-1">Reservierung absagen</h1><p id="ab-text" role="status">Einen Moment bitte …</p></div>
+  <style>#ab-ja[hidden]{display:none}</style>
+  <button class="btn" type="button" id="ab-ja" hidden>Ja, Reservierung absagen</button>
+</div>
+</section>
+
+<!-- ======================= KONTAKT ======================= -->
+<section class="page" data-page="kontakt" data-titel="Kontakt">
+<style>.kon{max-width:640px}.kon>div{flex-wrap:wrap}@media(max-width:700px){.kon>div{display:block}.kon dd{text-align:left;margin-top:4px}}</style>
+<div class="wrap">
+  <div class="kopfteil"><h1 tabindex="-1">Kontakt</h1></div>
+    <dl class="zeilen kon">
+      <div><dt>Rund um Reservierungen</dt><dd><a href="mailto:reservierungen.rennbahn@googlemail.com">reservierungen.rennbahn@googlemail.com</a></dd></div>
+      <div><dt>Sonstige Anfragen</dt><dd><a href="mailto:rennbahn.schwabing@gmail.com">rennbahn.schwabing@gmail.com</a></dd></div>
+      <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/rennbahn.schwabing/?hl=de" target="_blank" rel="noopener">@rennbahn.schwabing</a></dd></div>
+      <div><dt>Facebook</dt><dd><a href="https://de-de.facebook.com/RennbahnSchwabing/" target="_blank" rel="noopener">RennbahnSchwabing</a></dd></div>
+    </dl>
+</div>
+</section>
+
+<!-- ======================= IMPRESSUM ======================= -->
+<section class="page recht" data-page="impressum" data-titel="Impressum">
+<style>
+.recht .wrap{padding-bottom:90px}
+.recht .sp{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(28px,6vw,90px)}.recht .sp>div{padding:24px 0;border-top:1px solid var(--schiefer)}
+.recht .sp h2,.recht .fl h2{font-size:22px;margin-bottom:10px}.recht .sp p+p{margin-top:12px}.recht .sp a,.recht .fl a{overflow-wrap:anywhere}
+.recht .fl{max-width:72ch}.recht .fl h2{font-size:clamp(23px,3vw,32px);margin:44px 0 14px}.recht .fl p+p{margin-top:16px}
+@media(max-width:700px){.recht .sp{grid-template-columns:1fr}}
+</style>
+<div class="wrap">
+  <div class="kopfteil"><h1 tabindex="-1">Impressum</h1><p>Angaben gemäß § 5 DDG und § 18 Abs. 2 MStV</p></div>
+  <div class="sp">
+    <div><h2>Rennbahn Schwabing GmbH</h2><p>Feilitzschstraße 12<br>80802 München<br>Deutschland</p></div>
+    <div><h2>Vertretungsberechtigte Geschäftsführer</h2><p>Dominik Henrich<br>Florian Siegl<br>Marvin Endres<br>Jonas Franz</p></div>
+    <div><h2>Handelsregister</h2><p>Amtsgericht München, HRB 290203</p></div>
+    <div><h2>Umsatzsteuer-ID</h2><p>USt-IdNr.: DE 365852895</p></div>
+    <div><h2>Stammkapital</h2><p>25.000 EUR</p></div>
+    <div><h2>Inhaltlich verantwortlich gemäß § 18 Abs. 2 MStV</h2><p>Dominik Henrich<br>Feilitzschstraße 12<br>80802 München</p></div>
+    <div><h2>Aufsichtsbehörde</h2><p>Landeshauptstadt München<br>Kreisverwaltungsreferat<br>Ruppertstraße 19<br>80466 München</p></div>
+    <div><h2>Kontakt für Gäste und Weitere</h2><p>E-Mail: <a href="mailto:rennbahn.schwabing@gmail.com">rennbahn.schwabing@gmail.com</a><br>Instagram: <a href="https://www.instagram.com/rennbahn.schwabing/?hl=de" target="_blank" rel="noopener">@rennbahn.schwabing</a></p><p>Reservierungen bitte über das <a href="#reservierung">Reservierungsformular</a>.</p></div>
+    <div><h2>Kontakt für Aufsichtsbehörde / Rechtliche Angelegenheiten</h2><p>D. Henrich, +49 176 57928188</p><p>Für alle Arten von Gästeanfragen, Werbe-, Kooperations- oder sonstige Angebotsanfragen nutzen Sie bitte ausschließlich den oben genannten E-Mail-Kontakt.</p></div>
+    <div><h2>Markenrechtlicher Hinweis</h2><p>Die Marke „Rennbahn Schwabing“ sowie das dazugehörige Logo sind beim Deutschen Patent- und Markenamt (DPMA) eingetragen.</p></div>
+  </div>
+</div>
+</section>
+
+<!-- ======================= DATENSCHUTZ ======================= -->
+<section class="page recht" data-page="datenschutz" data-titel="Datenschutz">
+<div class="wrap">
+  <div class="kopfteil"><h1 tabindex="-1">Datenschutz&shy;erklärung</h1><p>Hier steht, welche Daten wir verarbeiten, wenn du unsere Website besuchst, reservierst oder dein Team zum PubQuiz anmeldest.</p></div>
+  <div class="fl">
+    <h2 style="margin-top:0">Verantwortlicher</h2>
+    <p>Rennbahn Schwabing GmbH<br>Feilitzschstraße 12, 80802 München<br>Vertreten durch die Geschäftsführer Dominik Henrich, Florian Siegl, Marvin Endres und Jonas Franz<br>E-Mail: <a href="mailto:rennbahn.schwabing@gmail.com">rennbahn.schwabing@gmail.com</a></p>
+    <h2>Hosting und Server-Protokolle</h2>
+    <p>Unsere Website läuft bei Cloudflare. Unser Ansprechpartner in Deutschland ist die Cloudflare Germany GmbH, Rosental 7, 80331 München. Cloudflare verarbeitet die Daten in unserem Auftrag (Art. 28 DSGVO). Beim Aufruf der Seiten werden technisch notwendige Daten verarbeitet, zum Beispiel IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, Browsertyp und Betriebssystem.</p>
+    <p>Das ist nötig, um die Website auszuliefern und sicher zu betreiben. Rechtsgrundlage ist unser berechtigtes Interesse daran (Art. 6 Abs. 1 lit. f DSGVO). Dabei können Daten an die Cloudflare, Inc. in die USA übermittelt werden. Grundlage dafür ist der Angemessenheitsbeschluss der EU-Kommission zum EU-US Data Privacy Framework.</p>
+    <h2>Cookies</h2>
+    <p>Wir setzen auf dieser Website keine Cookies zur Analyse oder für Werbung ein. Auch Schriften und Bilder liegen bei uns und werden nicht von anderen Anbietern geladen.</p>
+    <h2>Reservierung und Anmeldung zum PubQuiz</h2>
+    <p>Bei einer Reservierung verarbeiten wir Name, Personenzahl, Datum, Uhrzeit, E-Mail-Adresse, Telefonnummer und deine Nachricht. Bei einer Anmeldung zum PubQuiz sind es Termin, Teamname, Anzahl der Teammitglieder, E-Mail-Adresse und deine Angaben unter „Sonstiges“. Ohne die Pflichtangaben können wir deine Anfrage nicht bearbeiten.</p>
+    <p>Wir nutzen die Daten, um deine Anfrage zu beantworten, den Abend zu planen und dich bei Änderungen zu erreichen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO. Unser Team sieht im Dienst Name, Uhrzeit, Personenzahl und Tisch. Deine Kontaktdaten und deine Nachricht sehen nur die, die Reservierungen bearbeiten. 30 Tage nach dem Abend löschen wir die Angaben aus unserem Reservierungssystem automatisch.</p>
+    <p>Unser Reservierungssystem läuft bei Supabase (Supabase Pte. Ltd., Singapur), das die Daten in unserem Auftrag verarbeitet (Art. 28 DSGVO). Gespeichert werden sie in einem Rechenzentrum in Irland. Soweit dabei ein Zugriff aus Ländern außerhalb der EU möglich ist, gelten die Standardvertragsklauseln der EU-Kommission. Zum Schutz vor Massenanfragen speichern wir beim Absenden für höchstens zwei Tage einen verschlüsselten Prüfwert deiner IP-Adresse. Rechtsgrundlage dafür ist unser berechtigtes Interesse an einem funktionierenden Formular (Art. 6 Abs. 1 lit. f DSGVO).</p>
+    <p>Zu- und Absagen verschicken wir über den Maildienst Resend (Plus Five Five, Inc., USA), ebenfalls in unserem Auftrag. Er erhält deine E-Mail-Adresse und den Inhalt der Mail. Grundlage für die Übermittlung in die USA ist der Angemessenheitsbeschluss der EU-Kommission zum EU-US Data Privacy Framework.</p>
+    <p>Ab 15 Personen bitten wir um eine Anzahlung per PayPal. Dafür gelten zusätzlich die Datenschutzhinweise der PayPal (Europe) S.à r.l. et Cie, S.C.A., 22–24 Boulevard Royal, L-2449 Luxemburg. PayPal ist für diese Verarbeitung selbst verantwortlich. Rechtsgrundlage für die Zahlung ist Art. 6 Abs. 1 lit. b DSGVO.</p>
+    <h2>Kontakt per E-Mail</h2>
+    <p>Wenn du uns schreibst, verarbeiten wir deine E-Mail-Adresse und den Inhalt deiner Nachricht, um dir zu antworten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, wenn es um eine Reservierung geht, sonst unser berechtigtes Interesse an der Beantwortung (Art. 6 Abs. 1 lit. f DSGVO).</p>
+    <p>Unsere Postfächer liegen bei Google (Gmail), Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Dort geht einmal am Tag eine Übersicht der neuen Reservierungen und Anmeldungen zum PubQuiz ein, mit Name, Termin und Personenzahl. Dabei können Daten in die USA übermittelt werden. Grundlage dafür ist der Angemessenheitsbeschluss der EU-Kommission zum EU-US Data Privacy Framework.</p>
+    <h2>Links zu Google Maps, Instagram und Facebook</h2>
+    <p>Diese Dienste sind nur verlinkt, nicht eingebettet. Erst wenn du einen Link anklickst, erhält der jeweilige Anbieter Daten von dir. Dann gelten seine Datenschutzhinweise.</p>
+    <h2>Deine Rechte</h2>
+    <p>Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Eine Einwilligung kannst du jederzeit für die Zukunft widerrufen. Schreib uns dafür einfach eine E-Mail.</p>
+    <h2>Widerspruchsrecht</h2>
+    <p>Wenn wir Daten aufgrund unseres berechtigten Interesses verarbeiten, kannst du dem jederzeit aus Gründen widersprechen, die sich aus deiner besonderen Situation ergeben (Art. 21 DSGVO).</p>
+    <h2>Beschwerde bei der Aufsichtsbehörde</h2>
+    <p>Du kannst dich bei einer Datenschutzaufsichtsbehörde beschweren. Für uns zuständig ist das Bayerische Landesamt für Datenschutzaufsicht, Promenade 18, 91522 Ansbach, <a href="https://www.lda.bayern.de" target="_blank" rel="noopener">www.lda.bayern.de</a>.</p>
+    <p style="margin-top:40px">Stand: Dezember 2026</p>
+  </div>
+</div>
+</section>
+
+</main>
+
+<!-- ======================= FOOTER ======================= -->
+<style>
+.page.recht .wrap{padding-bottom:0}.recht h1{hyphens:auto}
+.fuss{border-top:1px solid var(--schiefer);padding-block:18px 22px;font-size:15px}
+@media(max-width:700px){.fuss{padding-bottom:calc(var(--d) + 62px)}}.fuss .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:0 22px}.fuss a,.fuss button{display:flex;align-items:center;min-height:44px;padding:0;background:none;border:0;color:#7A84A5;font:inherit;text-decoration:none;cursor:pointer}.fuss a:hover,.fuss button:hover{color:var(--amber)}@media(max-width:430px){.fuss .wrap{gap:0 14px;font-size:min(15px,3.6vw)}}.fuss p{width:100%;font-size:13px;color:#7A84A5}
+</style>
+<footer class="fuss"><div class="wrap">
+  <a href="#kontakt">Kontakt</a><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a><a href="https://team.bar-rennbahn.de/">Team</a>
+  <p>Copyright 2027 by Dominik Henrich</p>
+</div></footer>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const d0=new Date(),heute=[d0.getFullYear(),String(d0.getMonth()+1).padStart(2,'0'),String(d0.getDate()).padStart(2,'0')].join('-');
+
+// Seitenwechsel ueber den Hash (#drinks, #pubquiz ...)
+const seiten=$$('.page'),kopf=$('#top'),auf=$('.auf');
+const menue=an=>{kopf.classList.toggle('offen',an);auf.setAttribute('aria-expanded',an)};
+let erst=true;
+const zeige=()=>{
+  const h=location.hash.slice(1).replace(/^absagen-.*/,'absagen'),p=seiten.find(s=>s.dataset.page===h)||seiten[0];
+  seiten.forEach(s=>s.classList.toggle('on',s===p));
+  $$('.top nav a').forEach(a=>a.getAttribute('href')==='#'+p.dataset.page?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  document.title=p.dataset.page==='home'?p.dataset.titel:p.dataset.titel+' – Rennbahn Schwabing';
+  menue(false);scrollTo(0,0);
+  if(!erst)$('h1',p).focus({preventScroll:true});
+  erst=false;
+};
+addEventListener('hashchange',zeige);
+auf.addEventListener('click',()=>menue(!kopf.classList.contains('offen')));
+$$('.top nav a').forEach(a=>a.addEventListener('click',()=>menue(false)));
+addEventListener('click',e=>{if(!e.target.closest('.auf,#nav'))menue(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape')menue(false)});
+
+// PubQuiz: vergangene Termine streichen, Auswahl ins Formular uebernehmen
+const tage=$$('.tag'),qd=$('#q-datum');
+tage.forEach(t=>{if(t.dataset.d<heute){t.disabled=true;t.setAttribute('aria-label',t.getAttribute('aria-label')+', vorbei')}});
+$$('option',qd).forEach(o=>{if(o.value<heute)o.remove()});
+const markiere=()=>tage.forEach(t=>t.setAttribute('aria-pressed',t.dataset.d===qd.value));
+tage.forEach(t=>t.addEventListener('click',()=>{qd.value=t.dataset.d;qd.dispatchEvent(new Event('input',{bubbles:true}));markiere();if(innerWidth<=800)$('#f-quiz').scrollIntoView();$('#q-team').focus({preventScroll:true})}));
+qd.addEventListener('change',markiere);markiere();
+
+// Reservierung: Hinweise zu Wochentag und Anzahlung
+const rd=$('#r-datum'),ra=$('#r-anzahl');rd.min=heute;
+const pruefe=()=>{
+  const n=+ra.value||0,t=[],w=rd.value?new Date(rd.value+'T12:00').getDay():-1;
+  if(w===1)t.push('Montags ist PubQuiz. Bitte meldet euer Team auf der Seite PubQuiz an.');
+  if(w===0)t.push('Geöffnet ist Dienstag bis Samstag ab 19 Uhr.');
+  if(gesperrt.includes(rd.value))t.push('An diesem Abend können wir leider keine Reservierungen mehr annehmen.');
+  if(rd.value===heute&&new Date().getHours()>=15)t.push('Für heute nehmen wir online nichts mehr an. Kommt gerne einfach vorbei.');
+  if(n>=15)t.push('Anzahlung ab 15 Personen: '+n+' × 10 € = '+(n*10).toLocaleString('de-DE')+' € per PayPal.');
+  $('#r-hin').textContent=t.join(' ');
+};
+ra.addEventListener('input',pruefe);rd.addEventListener('input',pruefe);
+
+// Formulare: Die Anfrage geht an unseren Server und erscheint im Team-Portal
+const POST='reservierungen.rennbahn@googlemail.com',v=id=>$(id).value.trim();
+const PANNE='Das hat gerade nicht geklappt. Prüft eure Internetverbindung oder schreibt uns an '+POST+'.';
+const server=async daten=>{
+  try{
+    const a=await fetch('https://ldtudrdedvgroxpinsew.supabase.co/functions/v1/reservierung',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(daten)});
+    const j=await a.json();return j&&typeof j==='object'?j:{fehler:PANNE};
+  }catch(e){return {fehler:PANNE}}
+};
+const datum=t=>new Date(t+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+const senden=(f,daten,danke)=>f.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const b=$('.btn',f),ok=$('.ok',f),alt=b.textContent;
+  if(b.disabled)return;
+  b.disabled=true;b.textContent='Wird gesendet …';ok.textContent='';
+  const d=daten(),a=await server({aktion:'anfrage',webseite:$('[name=webseite]',f).value,...d});
+  b.disabled=false;b.textContent=alt;
+  ok.classList.toggle('nein',!a.ok);ok.textContent=a.ok?danke(d):a.fehler||PANNE;
+  if(a.ok){f.reset();f.classList.add('fertig');f.scrollIntoView({block:'nearest'})}
+});
+senden($('#f-quiz'),()=>({art:'quiz',tag:v('#q-datum'),name:v('#q-team'),personen:v('#q-anzahl'),email:v('#q-mail'),nachricht:v('#q-sonst')}),
+  d=>'Danke, eure Anmeldung für '+datum(d.tag)+' ist da! Wir melden uns per Mail an '+d.email+'. Erst mit unserer Zusage ist euer Platz sicher.');
+senden($('#f-res'),()=>({art:'normal',tag:v('#r-datum'),zeit:v('#r-zeit'),name:v('#r-name'),personen:v('#r-anzahl'),email:v('#r-mail'),telefon:v('#r-tel'),nachricht:v('#r-text')}),
+  d=>'Danke, eure Anfrage für '+datum(d.tag)+' ist da! Wir melden uns per Mail an '+d.email+'. Erst mit unserer Zusage ist die Reservierung gültig.');
+
+// Abende, an denen nichts mehr geht: im Formular gleich sagen
+let gesperrt=[],gefragt=false;
+const sperren=async()=>{
+  if(gefragt||!/^#(pubquiz|reservierung)$/.test(location.hash))return;
+  gefragt=true;const a=await server({aktion:'gesperrt'});
+  if(!Array.isArray(a.tage)){gefragt=false;return}
+  gesperrt=a.tage;
+  $$('option',qd).forEach(o=>{if(gesperrt.includes(o.value))o.remove()});
+  tage.forEach(t=>{if(gesperrt.includes(t.dataset.d)&&!t.disabled){t.disabled=true;t.setAttribute('aria-label',t.getAttribute('aria-label')+', ausgebucht')}});
+  markiere();pruefe();
+};
+addEventListener('hashchange',sperren);
+
+// Absage-Link aus der Zusage: erst zeigen, dann auf Knopfdruck absagen
+const abText=$('#ab-text'),abJa=$('#ab-ja');let abNr='';
+const absagen=async ja=>{
+  const m=location.hash.match(/^#absagen-([0-9a-f]{64})$/);
+  if(!location.hash.startsWith('#absagen'))return;
+  abJa.hidden=true;
+  if(!m){abText.textContent='Der Link ist unvollständig. Öffnet ihn bitte noch einmal aus unserer Mail oder schreibt uns an '+POST+'.';return}
+  abNr=m[1];abText.textContent='Einen Moment bitte …';
+  const a=await server({aktion:ja===true?'absagen':'ansehen',schluessel:abNr}),r=a.reservierung;
+  if(!r){abText.textContent=a.fehler||PANNE;return}
+  const was=r.name+', '+r.personen+(r.personen===1?' Person':' Personen')+', '+datum(r.tag)+' um '+r.zeit+' Uhr';
+  abText.textContent=r.stand==='abgesagt'?(ja===true?'Eure Reservierung ist abgesagt: '+was+'. Danke fürs Bescheidgeben, bis zum nächsten Mal!':'Diese Reservierung ist schon abgesagt: '+was+'.')
+    :r.stand==='vorbei'?'Dieser Abend ist schon vorbei: '+was+'.':'Möchtet ihr diese Reservierung absagen? '+was+'.';
+  abJa.hidden=r.stand!=='offen';
+};
+abJa.addEventListener('click',()=>absagen(true));
+addEventListener('hashchange',absagen);
+addEventListener('hashchange',()=>$$('.form.fertig').forEach(f=>{f.classList.remove('fertig');$('.ok',f).textContent=''}));
+zeige();sperren();absagen();
+}
+</script>
+</body>
+</html>
+
