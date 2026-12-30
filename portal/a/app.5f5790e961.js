@@ -281,16 +281,19 @@ function hoursOf(sh){
      schedulable  Mitarbeiter: Verfügbarkeiten, eigener Plan, eigene Zeiten
      can_plan     Dienstplan: Planung und Team
      can_time     Zeiterfassung: Zeiten aller
-     can_quiz     PubQuiz       can_reserve  Reservierungen
+     can_reserve  Reservierungen: alle Abende
+     can_quiz     PubQuiz: dasselbe, aber nur montags
    Was davon wirklich geht, entscheidet die Datenbank. */
 const isAdmin = () => !!me && me.role === "admin";
 const darfPlanen = () => isAdmin() || !!(me && me.active !== false && me.can_plan);
 const darfZeiten = () => isAdmin() || !!(me && me.active !== false && me.can_time);
-const leitet  = () => darfPlanen() || darfZeiten();
+const fuehrt  = () => darfPlanen() || darfZeiten();
+const leitet  = () => fuehrt() || darfTische();   // darfTische: reserv.js
 /* Die Reiter der Verwaltung, je nach Rolle */
 const verwReiter = () => [
   darfPlanen() && {id:"plan", label:"Planung"},
   darfZeiten() && {id:"time", label:"Zeiterfassung"},
+  darfTische() && {id:"reserv", label:rvReiterName()},
   darfPlanen() && {id:"team", label:"Team"}
 ].filter(Boolean);
 /* „Mein Bereich“ hat, wer selbst eingeplant wird — und jeder, der sonst
@@ -584,12 +587,13 @@ async function loadAll(depth){
   const admin = imBuero();
   const plan = admin && darfPlanen();
   const zeit = admin && darfZeiten();
+  const tische = admin && darfTische();
 
   /* Die Zeiterfassung läuft in einem zweiten Bündel, parallel zum ersten:
      so kostet sie keine zusätzliche Wartezeit, und ein Fehler dort (etwa
      weil update-zeiterfassung.sql noch nicht eingespielt ist) hält die
      Planung nicht auf. */
-  const [r, rz, rv] = await Promise.all([Promise.all([
+  const [r, rz, vb, res] = await Promise.all([Promise.all([
     sb.from("profiles").select(PROFIL_SPALTEN + ",sort_pos").order("name"),
     sb.from("shift_templates").select("weekday,pos,label,starts,ends").order("weekday").order("pos"),
     sb.from("months").select("ym,published").eq("ym", ym).maybeSingle(),
@@ -612,9 +616,9 @@ async function loadAll(depth){
     zeit ? sb.from("time_days").select("work_date,closed,closed_at").eq("ym", ym)
           : Promise.resolve({data:[]})
   ].map(q => Promise.resolve(q).catch(e => ({error:{message:String(e && e.message || e)}})))),
-  vbLaden()]);
+  vbLaden(), rvHolen()]);
   if(nr !== ladeNr || !me) return false;
-  zustimmungen = rv;
+  zustimmungen = vb;
 
   /* Lieber den alten Stand behalten als eine halb leere Ansicht zeigen */
   const bad = r.find(x => x && x.error);
@@ -642,7 +646,9 @@ async function loadAll(depth){
      sich dadurch der Bereich, wird einmal passend dazu neu geladen. */
   const ich = (r[0].data || []).find(p => p.id === me.id);
   if(ich) ["role","active","schedulable","can_plan","can_time","can_quiz","can_reserve"].forEach(f => { me[f] = ich[f]; });
-  if(imBuero() !== admin || (admin && (darfPlanen() !== plan || darfZeiten() !== zeit))) return loadAll(depth);
+  if(imBuero() !== admin || (admin && (darfPlanen() !== plan || darfZeiten() !== zeit || darfTische() !== tische))) return loadAll(depth);
+
+  rvUebernehmen(res);
 
   templates = {};
   (r[1].data || []).forEach(t => {
@@ -780,7 +786,7 @@ async function reload(){
    verloren ginge. */
 const PAUSE_MS = 5 * 60 * 1000;
 function nichtsOffen(){
-  if(ui.screen !== "app" || !month || ui.help || ui.vbLesen || pending || ui.sheetOpen) return false;
+  if(ui.screen !== "app" || !month || ui.help || ui.vbLesen || pending || ui.sheetOpen || rv.dlg) return false;
   if(ui.einl.laeuft || ui.einl.ergebnis) return false;
   const neu = document.querySelector('[data-form="invite"]');
   if(neu && (feldWert(neu, "name") || feldWert(neu, "email"))) return false;
@@ -991,10 +997,11 @@ function monthBar(actions){
 function viewStaff(){
   const tabs = [{id:"avail", label:"Verfügbarkeit"}];
   if(month.published) tabs.push({id:"plan", label:"Dienstplan"});
-  tabs.push({id:"time", label:"Zeiterfassung"});
+  tabs.push({id:"time", label:"Zeiterfassung"}, {id:"reserv", label:"Reservierungen"});
   let tab = ui.empTab;
   if(tab === "plan" && !month.published) tab = "avail";
   const body = tab === "plan" ? staffPlan() : tab === "time" ? staffTime()
+    : tab === "reserv" ? viewReserv()
     : tab === "einst" ? einstellungen() : staffAvail();
   return headerBar(tabs, tab)
     + `<main><div class="wrap"><div class="spalte">${body}</div>${fussnote()}</div></main>`;
@@ -1077,7 +1084,7 @@ function staffPlan(){
 
 /* Hinter dem Zahnrad: für das Büro die Einstellungen, für alle das Konto */
 function einstellungen(){
-  return `<h1 class="seite-t">Einstellungen</h1>` + (isAdmin() ? adminSettings() : imBuero() ? leitungInfo() : "") + accountPanel();
+  return `<h1 class="seite-t">Einstellungen</h1>` + (isAdmin() ? adminSettings() : imBuero() && fuehrt() ? leitungInfo() : "") + accountPanel();
 }
 
 function accountPanel(){
@@ -1109,13 +1116,14 @@ function accountPanel(){
 function viewAdmin(){
   const tabs = verwReiter();
   if(ui.adminTab !== "einst" && !tabs.some(x => x.id === ui.adminTab)) ui.adminTab = tabs[0].id;
-  /* Planung und Team nutzen die volle Breite, alles andere ist Lesespalte */
+  /* Planung, Reservierungen und Team nutzen die volle Breite, alles andere ist Lesespalte */
   const t = ui.adminTab;
   const body = t === "team" ? adminTeam()
     : t === "time" ? adminTime()
+    : t === "reserv" ? viewReserv()
     : t === "einst" ? einstellungen()
     : adminPlan();
-  const breit = t === "plan" || t === "team";
+  const breit = t === "plan" || t === "team" || t === "reserv";
   return headerBar(tabs, t)
     + `<main><div class="wrap">${breit ? body : `<div class="spalte">${body}</div>`}${fussnote()}</div></main>`;
 }
@@ -1466,8 +1474,8 @@ function personSwitches(p){
       "Schreibt Dienstpläne, gibt sie frei und legt neue Leute an"),
     teamSwitch("Zeiterfassung", "rollezeit", p.id, p.can_time, false,
       "Trägt die Zeiten aller ein und gibt sie frei"),
-    teamSwitch("PubQuiz", "rollequiz", p.id, p.can_quiz, false, "Verwaltet die Anmeldungen zum PubQuiz"),
-    teamSwitch("Reservierungen", "rollereserv", p.id, p.can_reserve, false, "Verwaltet Reservierungen und Anfragen")
+    teamSwitch("PubQuiz", "rollequiz", p.id, p.can_quiz, false, "Verteilt die Teams am Montag auf die Tische, sagt zu und ab"),
+    teamSwitch("Reservierungen", "rollereserv", p.id, p.can_reserve, false, "Beantwortet Anfragen und verteilt die Tische, an allen Abenden")
   ];
   const rows = [
     teamSwitch("Aktiv", "toggleactive", p.id, p.active, false, ""),
@@ -1601,8 +1609,8 @@ function adminTeam(){
       <p>Die <b>Rollen</b> lassen sich frei kombinieren. <b>Mitarbeiter</b>: trägt Verfügbarkeiten ein, wird
         eingeplant und sieht die eigenen Zeiten. <b>Dienstplan</b>: schreibt Dienstpläne, gibt
         sie frei und legt neue Leute an. <b>Zeiterfassung</b>: trägt die Zeiten aller ein und gibt sie frei. Beide
-        sehen den Stundenlohn, weil sie damit die Minijob-Grenze prüfen. <b>PubQuiz</b> und
-        <b>Reservierungen</b>: verwaltet die Anmeldungen, sobald diese Bereiche im Portal fertig sind. Wer selbst
+        sehen den Stundenlohn, weil sie damit die Minijob-Grenze prüfen. <b>Reservierungen</b>:
+        beantwortet Anfragen und verteilt die Tische. <b>PubQuiz</b>: dasselbe, aber nur für die Montage. Wer selbst
         arbeitet und Dienstplan oder Zeiterfassung macht, wechselt oben rechts mit dem Schalter zwischen „Mein Bereich“ (Person) und
         „Verwaltung“ (Gebäude).</p>
       <p><b>Aktiv</b> aus nimmt jemanden ganz heraus: Die Person kann dann nichts mehr sehen, das Konto bleibt aber
@@ -3181,11 +3189,11 @@ function hilfeMitarbeiter(){
   <p class="h-vor">Mit dieser App sagst du dem Büro, an welchen Tagen du <b>nicht</b> arbeiten kannst, siehst deinen
     Dienstplan und bestätigst am Monatsende deine Arbeitszeiten. Mehr musst du nicht tun.</p>
   ${hInhalt([["hm-ueber", "Überblick"], ["hm-verf", "Verfügbarkeit"], ["hm-plan", "Dienstplan"],
-    ["hm-zeit", "Zeiten bestätigen"], ["hm-konto", "Konto und Handy"], ["hm-fragen", "Häufige Fragen"]])}
+    ["hm-zeit", "Zeiten bestätigen"], ["hm-res", "Reservierungen"], ["hm-konto", "Konto und Handy"], ["hm-fragen", "Häufige Fragen"]])}
 
   ${hTeil("hm-ueber", "Überblick", `
-    ${hFig(hKopf(["Verfügbarkeit", "Dienstplan", "Zeiterfassung"], "Verfügbarkeit"),
-      `${hNr(1)} Die drei Bereiche der App. ${hNr(2)} Diese Anleitung. ${hNr(3)} Neu laden — holt den
+    ${hFig(hKopf(["Verfügbarkeit", "Dienstplan", "Zeiterfassung", "Reservierungen"], "Verfügbarkeit"),
+      `${hNr(1)} Die Bereiche der App. ${hNr(2)} Diese Anleitung. ${hNr(3)} Neu laden — holt den
        aktuellen Stand, wenn das Büro gerade etwas geändert hat. ${hNr(4)} Helles oder dunkles Erscheinungsbild.
        ${hNr(5)} Einstellungen: Name, Passwort, Nutzungsvereinbarung. ${hNr(6)} Abmelden.`)}
     <ol>
@@ -3275,6 +3283,11 @@ function hilfeMitarbeiter(){
     ${hTipp(`<b>Schau vorher genau hin.</b> Nach dem Bestätigen kannst du nichts mehr ändern. Ist doch etwas falsch,
       sag dem Büro Bescheid — es kann deine Bestätigung wieder aufheben.`)}`)}
 
+  ${hTeil("hm-res", "Reservierungen", `
+    <p>Hier siehst du für jeden Abend, wer reserviert hat: Name, Uhrzeit, Personenzahl und Tisch, montags die Teams
+      fürs PubQuiz. Oben wählst du den Abend. Ändern kannst du hier nichts. Sagt dir ein Gast ab oder will jemand
+      reservieren, gib es an die Betriebsleitung weiter.</p>`)}
+
   ${hTeil("hm-konto", "Konto und Handy", `
     <p>Hinter dem <b>Zahnrad</b> oben rechts änderst du deinen Namen und dein Passwort. Hast du das Passwort vergessen, tippe auf der
       Anmeldeseite auf <b>Passwort vergessen</b> — du bekommst einen Link per E-Mail.</p>
@@ -3318,26 +3331,27 @@ function hilfeBuero(){
     <span class="za-mark ${zeichen === "✓" ? "is-ok" : ""}">${zeichen}</span></div>`;
 
   /* Jeder sieht nur die Kapitel, die zu seinen Rollen gehören */
-  const P = darfPlanen(), Z = darfZeiten();
+  const P = darfPlanen(), Z = darfZeiten(), T = darfTische();
   let nr = 0;
 
   return `
-  <p class="h-vor">Vom leeren Monat bis zur Lohnabrechnung ist der Ablauf jeden Monat derselbe.${P && Z ? "" :
-    ` Du machst ${P ? "den Dienstplan" : "die Zeiterfassung"}, deshalb stehen hier nur die Kapitel dazu.`}</p>
+  ${P || Z ? `<p class="h-vor">Vom leeren Monat bis zur Lohnabrechnung ist der Ablauf jeden Monat derselbe.${P && Z ? "" :
+    ` Du machst ${P ? "den Dienstplan" : "die Zeiterfassung"}, deshalb stehen hier nur die Kapitel dazu.`}</p>`
+    : `<p class="h-vor">Hier steht, wie du Anfragen beantwortest und die Tische verteilst.</p>`}
   ${hatMein() ? `<p>Du arbeitest auch selbst mit. Mit dem kleinen Schalter oben rechts wechselst du den Bereich:</p>
   <ul class="h-schalter">
     <li>${IC_PERSON}<span><b>Mein Bereich:</b> deine eigenen Verfügbarkeiten, Schichten und Zeiten.</span></li>
     <li>${IC_BUERO}<span><b>Verwaltung:</b> alles, was du für das Team machst.</span></li>
   </ul>` : ""}
-  <ol class="h-kette">
+  ${!P && !Z ? "" : `<ol class="h-kette">
     <li><b>Verfügbarkeit</b>Die Mitarbeiter tragen ein, wann sie nicht können.</li>
     <li><b>Planen</b>Die Schichten werden verteilt — von Hand oder per Vorschlag.</li>
     <li><b>Freigeben</b>Alle sehen den Plan in der App.</li>
     <li><b>Zeiten erfassen</b>Tag für Tag wird bestätigt, was wirklich gearbeitet wurde.</li>
     <li><b>Abschließen</b>Der Admin schreibt den Monat fest, die CSV geht an die Lohnabrechnung.</li>
-  </ol>
+  </ol>`}
   ${hInhalt([P && ["hb-plan", "Planung"], Z && ["hb-zeit", "Zeiterfassung"], Z && ["hb-ab", "Abschluss und CSV"],
-    P && ["hb-team", "Team"], ["hb-einst", "Einstellungen"], ["hb-fragen", "Häufige Fragen"]].filter(Boolean))}
+    T && ["hb-res", darfReserv() ? "Reservierungen" : "PubQuiz"], P && ["hb-team", "Team"], ["hb-einst", "Einstellungen"], ["hb-fragen", "Häufige Fragen"]].filter(Boolean))}
 
   ${!P ? "" : hTeil("hb-plan", ++nr + " · Planung", `
     <p>Beim ersten Öffnen eines Monats legt die App ihn aus den <b>Standardschichten</b> an. Oben siehst du, wer
@@ -3480,6 +3494,8 @@ function hilfeBuero(){
       <li>Die Stunden stehen als Dezimalzahlen da: 7:30 Stunden sind 7,50.</li>
     </ul>`)}
 
+  ${T ? hilfeReserv(++nr) : ""}
+
   ${!P ? "" : hTeil("hb-team", ++nr + " · Team", `
     <p>Neue Leute legst du direkt hier an: <b>Neue Person anlegen</b> aufklappen, Vorname und E-Mail-Adresse
       eintragen und einen von zwei Wegen wählen.</p>
@@ -3507,7 +3523,7 @@ function hilfeBuero(){
       <li><b>Mitarbeiter:</b> trägt Verfügbarkeiten ein, wird eingeplant und sieht die eigenen Zeiten.</li>
       <li><b>Dienstplan:</b> schreibt Dienstpläne, gibt sie frei und legt neue Leute an.</li>
       <li><b>Zeiterfassung:</b> trägt die Zeiten aller ein und gibt sie frei.</li>
-      <li><b>PubQuiz</b> und <b>Reservierungen:</b> verwaltet die Anmeldungen, sobald diese Bereiche fertig sind.</li>
+      <li><b>Reservierungen:</b> beantwortet Anfragen und verteilt die Tische. <b>PubQuiz:</b> dasselbe, aber nur für die Montage.</li>
     </ul>
     <p>Den Stundenlohn sehen beide Leitungsrollen, weil sie damit die Minijob-Grenze prüfen. Wer selbst arbeitet und
       Dienstplan oder Zeiterfassung macht, wechselt oben rechts mit dem Schalter zwischen <b>Mein Bereich</b> (Person) und
@@ -3523,10 +3539,10 @@ function hilfeBuero(){
       Verfügbarkeit zum Ändern zurück. Am Rechner ziehst du die Karten am Griff in die gewünschte Reihenfolge.</p>`)}
 
   ${hTeil("hb-einst", ++nr + " · Einstellungen", `
-    <p>Das <b>Zahnrad</b> oben rechts öffnet die Einstellungen. ${isAdmin() ? "Unten" : "Oben siehst du die Löhne und die Minijob-Grenze, unten"}
+    <p>Das <b>Zahnrad</b> oben rechts öffnet die Einstellungen. ${isAdmin() ? "Unten" : P || Z ? "Oben siehst du die Löhne und die Minijob-Grenze, unten" : "Dort"}
       steht dein Konto: Name, Passwort und die Nutzungsvereinbarung. Das Zeichen neben dem Zahnrad meldet dich ab, und
       zwar nur auf diesem Gerät.</p>
-    <p>${isAdmin() ? "Diese Werte änderst nur du als Admin:" : "Ändern kann diese Werte nur der Admin:"}</p>
+    ${!P && !Z ? "" : `<p>${isAdmin() ? "Diese Werte änderst nur du als Admin:" : "Ändern kann diese Werte nur der Admin:"}</p>
     <ul>
       <li><b>Löhne und Grenze:</b> Stundenlohn, Lohn für Schichtleitung und die Minijob-Grenze. Sie sind die
         Grundlage der Lohnvorschau in der Planung und der Warnung in der Zeiterfassung.</li>
@@ -3537,7 +3553,7 @@ function hilfeBuero(){
       <li><b>Zuteilungen leeren</b> nimmt alle Personen aus dem Plan des gezeigten Monats,
         <b>Monat zurücksetzen</b> baut ihn neu aus den Standardschichten auf. Erfasste Zeiten bleiben in beiden
         Fällen erhalten.</li>
-    </ul>`)}
+    </ul>`}`)}
 
   ${hTeil("hb-fragen", "Häufige Fragen", `
     ${!Z ? "" : `<h3>Ich habe eine Schicht versehentlich gelöscht.</h3>
@@ -3821,7 +3837,7 @@ async function suggestFill(){
    zuständig war. So bleibt jede Liste überschaubar, und ein neuer
    Bereich ist eine neue Funktion statt hundert Zeilen mehr im selben
    switch. */
-const KLICK_BEREICHE = [zeClick, rahmenClick, mitarbeiterClick, planClick, teamClick, einstellClick];
+const KLICK_BEREICHE = [rvClick, zeClick, rahmenClick, mitarbeiterClick, planClick, teamClick, einstellClick];
 
 /* Solange der gewählte Monat noch lädt, steht der alte auf dem Bildschirm.
    Dann geht nur, was nichts in den Monat schreibt. */
@@ -3915,7 +3931,8 @@ async function rahmenClick(act, el){
       /* Die Zeiterfassung ist der einzige Reiter, in dem zwei Leute gleichzeitig
          schreiben. Beim Betreten deshalb frisch laden, sonst prüft das Büro
          veraltete Stände. */
-      if(el.dataset.tab === "time"){ await reload(); return true; }
+      rv.sel = null; rv.info = "";
+      if(el.dataset.tab === "time" || el.dataset.tab === "reserv"){ await reload(); return true; }
       render(); return true;
     /* Anderer Bereich, andere Daten: erst leeren, dann neu laden. So kann
        niemand auf eine Ansicht tippen, die zum alten Bereich gehört. */
@@ -3926,7 +3943,7 @@ async function rahmenClick(act, el){
       ui.picker = null; ui.editingShift = null; ui.renaming = null; ui.formError = ""; ui.formInfo = "";
       if(ui.adminTab === "einst") ui.adminTab = "plan";
       if(ui.empTab === "einst") ui.empTab = "avail";
-      zeSchliessen();
+      zeSchliessen(); rvLeeren();
       month = null; render(); window.scrollTo(0, 0);
       await reload(); return true;
     case "month":
@@ -4281,6 +4298,7 @@ async function einstellClick(act, el){
    Ziehen und Ablegen — die Reihenfolge der Personen im Team
    ============================================================ */
 function onDragStart(e){
+  if(rvZiehStart(e)) return;
   const griff = e.target.closest("[draggable='true'][data-drag='person']");
   if(!griff) return;
   dragData = {empId: griff.dataset.emp};
@@ -4326,6 +4344,7 @@ function zielKarte(e){
 }
 
 function onDragOver(e){
+  if(rvZiehUeber(e)) return;
   const karte = zielKarte(e);
   if(!karte) return;
   e.preventDefault();
@@ -4333,6 +4352,7 @@ function onDragOver(e){
   karte.classList.add(untereHaelfte(karte, e.clientY) ? "dropafter" : "dropbefore");
 }
 async function onDrop(e){
+  if(await rvAblegen(e)) return;
   const karte = zielKarte(e);
   spurenWeg();
   if(!karte) return;
@@ -4368,6 +4388,7 @@ async function onSubmit(e){
 }
 
 async function formular(form, kind){
+  if(kind.startsWith("rv-")){ await rvFormular(form, kind); return; }
   if(kind === "login"){
     ui.authError = ""; ui.authInfo = ""; ui.authDetail = "";
     const {error} = await sb.auth.signInWithPassword({
@@ -4554,6 +4575,7 @@ function render(){
   const app = document.getElementById("app");
   const monatAlt = app.querySelector(".pl-mxs");
   const monatRoll = monatAlt ? monatAlt.scrollLeft : 0;
+  rvVorher();
 
   if(ui.screen === "error"){
     app.innerHTML = `<div class="boot"><div><p>${esc(ui.bootMsg)}</p>
@@ -4574,10 +4596,11 @@ function render(){
   if(ui.vbLesen){ app.innerHTML = viewVbLesen(); return; }
 
   app.innerHTML = imBuero()
-    ? viewAdmin() + viewSheet() + viewDialog()
+    ? viewAdmin() + viewSheet() + rvDialog() + viewDialog()
     : viewStaff() + viewDialog();
 
   setSync(ui.sync);
+  rvNachher();
 
   /* Der weiche Rand an der Reiterleiste gehört nur dorthin, wo wirklich
      noch etwas kommt — sonst verblasst grundlos der letzte Reiter. */
@@ -4762,11 +4785,13 @@ window.addEventListener("pagehide", sofortSpeichern);
 document.addEventListener("keydown", e => {
   if(e.key !== "Escape") return;
   if(pending){ pending = null; render(); }
+  else if(rv.dlg) rvZu();
   else if(ui.sheetOpen){ ui.sheetOpen = false; render(); }
   else if(ui.help) hilfeZu();
   else if(ui.vbLesen) vbZu();
   else if(ui.zeForm){ zeEditorZu(); render(); }
   else if(ui.picker || ui.editingShift){ ui.picker = null; ui.editingShift = null; render(); }
+  else if(rv.sel){ rv.sel = null; render(); }
 });
 
 /* Alles vergessen und zurück zur Anmeldeseite */
@@ -4775,6 +4800,7 @@ function abgemeldet(){
   pending = null;
   me = null; month = null; people = [];
   zustimmungen = null;
+  rvLeeren();
   ui.help = null; ui.vbLesen = false; ui.startPw = false;
   ui.einl = {offen:false, weg:"mail", name:"", email:"", laeuft:false, fehler:"", ergebnis:null};
   setupDone();

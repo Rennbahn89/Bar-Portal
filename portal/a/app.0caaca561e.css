@@ -973,3 +973,85 @@ a.btn{text-decoration:none}
   .top-ic .btn.ic-btn::after{inset:-8px -2px}
   .bereich button{width:30px}
 }
+
+/* ============================================================
+   17 — Reservierungen
+   ============================================================ */
+.rv-top{display:flex; align-items:center; gap:10px; margin-bottom:14px}
+.rv-top .seite-t{margin:0}
+.rv-raster{display:grid; gap:22px; grid-template-columns:minmax(0,1fr)}
+.rv-links{display:grid; gap:8px; align-content:start; min-width:0}
+.rv-raster h2,.rv-rechts h2{font-size:17px}
+.rv-rechts{container-type:inline-size; min-width:0; scroll-margin-top:calc(var(--kopf, 110px) + 10px)}
+@media (min-width:960px){ .rv-raster{grid-template-columns:310px minmax(0,1fr); gap:28px} }
+.rv-anfrage{display:block; width:100%; padding:12px 14px; text-align:left; border-radius:12px; box-shadow:none}
+.rv-anfrage[aria-pressed="true"]{border-color:var(--accent); box-shadow:0 0 0 1px var(--accent)}
+.rv-anfrage>span{display:block}
+.rv-anfrage .rv-z{display:flex; justify-content:space-between; gap:10px}
+.rv-z b{min-width:0; overflow-wrap:anywhere} .rv-z b:last-child{flex:none}
+.rv-text{margin-top:6px; font-size:14px; overflow-wrap:anywhere; white-space:pre-line}
+.rv-leer{margin:0; padding:14px; border:1px dashed var(--line); border-radius:12px; color:var(--ink-2); font-size:14px}
+/* Abende: seitlich rollende Leiste */
+.rv-tage{display:flex; gap:6px; overflow-x:auto; padding:8px 6px 10px 2px; margin:-8px -2px 0}
+.rv-tage button{position:relative; flex:none; min-width:62px; min-height:50px; padding:5px 9px; border:1px solid var(--line);
+  border-radius:12px; background:var(--surface); font-weight:600; line-height:1.25}
+.rv-tage button[aria-pressed="true"]{background:var(--ink); border-color:var(--ink); color:var(--bg)}
+.rv-tage span{display:block; font-size:12px; font-weight:400}
+.rv-tage .rv-tzu:not([aria-pressed="true"]){background:var(--surface-2); color:var(--ink-2); border-style:dashed}
+.rv-tage em{position:absolute; top:-7px; right:-5px; min-width:20px; padding:0 5px; border-radius:10px; background:var(--accent);
+  color:var(--accent-ink); font-style:normal; font-size:12px; font-weight:700; line-height:20px; text-align:center}
+.rv-abend{display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 14px; margin:6px 0 10px}
+.rv-abend p{margin:0}
+.rv-gesperrt{display:flex; align-items:center; gap:12px} .rv-gesperrt span{flex:1}
+/* Tischplan: Lage und Größe kommen je Tisch als Anteil der Fläche,
+   k… für den schmalen Plan am Handy, sonst für den breiten */
+.rv-plan{position:relative; aspect-ratio:360/316; border:1px solid var(--line); border-radius:16px; background:var(--surface)}
+.rv-t{position:absolute; left:var(--kx); top:var(--ky); width:var(--kw); height:var(--kh); display:flex; flex-direction:column;
+  align-items:center; justify-content:center; padding:2px; border:1.5px solid var(--line); border-radius:8px; background:var(--bg);
+  color:var(--ink-2); overflow:hidden; font-size:14px; line-height:1.15; text-align:center}
+.rv-t.rv-o{border-radius:50%}
+.rv-t>*{flex:none; max-width:100%}
+.rv-t b{overflow:hidden; font-size:12px}
+.rv-t>b{display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; hyphens:auto; overflow-wrap:break-word}
+.rv-t span{font-size:12px; white-space:nowrap}
+.rv-t small{font-size:12px} .rv-t small i{display:none; font-style:normal}
+.rv-t .rv-zwei{display:flex; gap:3px; font-size:11px}
+.rv-zwei b{font-size:inherit; text-overflow:ellipsis; white-space:nowrap}
+.rv-t.rv-zu{background:var(--ok-soft); border-color:var(--ok-line); color:var(--ink)}
+.rv-t.rv-offen{background:var(--accent-soft); border:1.5px dashed var(--accent); color:var(--ink)}
+.rv-t.rv-sel{background:var(--accent); border:1.5px solid var(--accent); color:var(--accent-ink)}
+.rv-t.rv-hier{outline:3px solid var(--accent)}
+@container (max-width:699px){
+  .rv-t.rv-l{writing-mode:vertical-rl}
+  .rv-t.rv-l>*{max-width:none; max-height:100%}
+  .rv-t.rv-l>b{display:block; white-space:nowrap; text-overflow:ellipsis}
+  .rv-t.rv-l small{display:none}
+}
+@container (min-width:700px){
+  .rv-plan{aspect-ratio:1500/1010}
+  .rv-t{left:var(--x); top:var(--y); width:var(--w); height:var(--h); padding:4px; border-radius:10px; font-size:15px}
+  .rv-t b{font-size:16px} .rv-t.rv-l b{font-size:15px} .rv-t span{font-size:14px}
+  .rv-t .rv-zwei{font-size:15px; gap:4px} .rv-t small i{display:inline}
+}
+.rv-leg{margin:10px 0 0}
+/* Auswahl: am Handy am unteren Rand, am Rechner links oben */
+.rv-dock{position:sticky; bottom:10px; z-index:5; margin-top:14px; padding:14px; border-color:var(--accent)}
+@media (min-width:960px){ .rv-dock{position:static; margin:0 0 14px; box-shadow:none} }
+.rv-dock p{margin:0} .rv-kopf{display:flex; gap:8px; align-items:flex-start}
+.rv-kopf .iconbtn{flex:none; width:40px; height:40px; margin:-8px -8px 0 0; display:grid; place-items:center}
+.rv-kopf .ic{width:20px; height:20px}
+.rv-dock .rv-kontakt{margin-top:4px; overflow-wrap:anywhere} .rv-kontakt a{color:var(--accent); display:inline-block; padding:3px 0}
+.rv-dock .rv-nachricht{margin-top:6px; font-size:14px; max-height:5.8em; overflow:auto; overflow-wrap:anywhere; white-space:pre-line}
+.rv-dock .rv-stand{margin:8px 0 12px; font-weight:600}
+.rv-knoepfe{display:flex; flex-wrap:wrap; gap:8px} .rv-knoepfe .btn{flex:1 1 auto; min-height:42px}
+.rv-ueber{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:24px 0 10px}
+.rv-liste{overflow:hidden}
+.rv-liste>*{display:grid; grid-template-columns:48px minmax(0,1fr) auto; gap:2px 10px; align-items:center; width:100%; min-height:50px;
+  padding:9px 14px; border:0; border-bottom:1px solid var(--line); background:none; text-align:left; font-size:15px}
+.rv-liste>*:last-child{border-bottom:0}
+.rv-liste small{display:block; font-size:13px; color:var(--ink-2)} .rv-liste span{overflow-wrap:anywhere}
+.rv-liste>*>span:last-child{max-width:130px; text-align:right}
+.rv-liste .rv-notiz{font-style:italic} .rv-ohne{color:var(--no); font-weight:600}
+.rv-dlg{max-width:460px} .rv-dlg h2{font-size:18px; margin-bottom:12px} .rv-dlg form p{margin:0} .rv-dlg .nb{margin-top:6px!important; font-size:12px}
+.rv-dlg .row{flex-wrap:wrap} .rv-dlg textarea.field{display:block; resize:vertical} .rv-dlg>.row{margin-top:14px} .rv-dlg a.btn{text-decoration:none}
+.rv-stapel{display:grid; gap:8px} .rv-stapel .btn{min-height:44px; white-space:normal}
