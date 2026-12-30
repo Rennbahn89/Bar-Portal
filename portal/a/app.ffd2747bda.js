@@ -48,6 +48,9 @@ const IC_ZU = `<svg ${IC_STRICH}><path d="M6 6l12 12M18 6L6 18"/></svg>`;
 const IC_ZAHNRAD = `<svg ${IC_STRICH} stroke-width="1.9"><path d="M19.11 10.87 L21.56 11.10 L21.56 12.90 L19.11 13.13 L17.82 16.23 L19.40 18.12 L18.12 19.40 L16.23 17.82 L13.13 19.11 L12.90 21.56 L11.10 21.56 L10.87 19.11 L7.77 17.82 L5.88 19.40 L4.60 18.12 L6.18 16.23 L4.89 13.13 L2.44 12.90 L2.44 11.10 L4.89 10.87 L6.18 7.77 L4.60 5.88 L5.88 4.60 L7.77 6.18 L10.87 4.89 L11.10 2.44 L12.90 2.44 L13.13 4.89 L16.23 6.18 L18.12 4.60 L19.40 5.88 L17.82 7.77Z"/><circle cx="12" cy="12" r="3"/></svg>`;
 const IC_RAUS = `<svg ${IC_STRICH}><path d="M10 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20H10"/>
   <path d="M14.5 16.5 19 12l-4.5-4.5"/><path d="M19 12H9.5"/></svg>`;
+const IC_PERSON = `<svg ${IC_STRICH}><circle cx="12" cy="8.2" r="3.9"/><path d="M4.6 20c.7-4 3.7-6.1 7.4-6.1s6.7 2.1 7.4 6.1"/></svg>`;
+const IC_BUERO = `<svg ${IC_STRICH}><path d="M5.5 20.5V5A1.5 1.5 0 0 1 7 3.5h10A1.5 1.5 0 0 1 18.5 5v15.5M3.5 20.5h17"/>
+  <path d="M9.4 7.8h.9M13.7 7.8h.9M9.4 11.8h.9M13.7 11.8h.9M10.2 20.5v-4.2h3.6v4.2"/></svg>`;
 const IC_FARBE = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
   <circle cx="12" cy="12" r="8.8" fill="none" stroke="currentColor" stroke-width="2.2"/>
   <path d="M12 3.2a8.8 8.8 0 0 0 0 17.6z" fill="currentColor"/></svg>`;
@@ -949,7 +952,7 @@ function headerBar(tabs, activeTab){
   return `
   <header class="top"><div class="wrap">
     <div class="top-in">
-      <div class="who marke grow"><b class="who-t">Portal – Bar Rennbahn</b><span>${esc(me.name)} · ${isAdmin() ? "Büro" : imBuero() ? "Verwaltung" : "Team"}</span></div>
+      <div class="who marke grow"><b class="who-t">Portal – Bar Rennbahn</b><span>${esc(me.name)}</span></div>
       <span class="sync"></span>
       <div class="top-ic">
         ${kopfKnopf("help", "Anleitung", IC_HILFE)}
@@ -958,11 +961,12 @@ function headerBar(tabs, activeTab){
         ${kopfKnopf("einst", "Einstellungen und Konto", IC_ZAHNRAD, activeTab === "einst")}
         ${kopfKnopf("logout", "Abmelden", IC_RAUS)}
       </div>
+      ${leitet() && hatMein() ? `<div class="bereich" role="group" aria-label="Bereich">
+        ${[["mein", "Mein Bereich", IC_PERSON], ["verw", "Verwaltung", IC_BUERO]].map(b =>
+          `<button data-act="bereich" data-b="${b[0]}" title="${b[1]}" aria-label="${b[1]}"
+            aria-pressed="${(b[0] === "verw") === imBuero()}">${b[2]}</button>`).join("")}
+      </div>` : ""}
     </div>
-    ${leitet() && hatMein() ? `<div class="bereich" role="group" aria-label="Bereich">
-      ${[["mein", "Mein Bereich"], ["verw", "Verwaltung"]].map(b =>
-        `<button data-act="bereich" data-b="${b[0]}" aria-pressed="${(b[0] === "verw") === imBuero()}">${b[1]}</button>`).join("")}
-    </div>` : ""}
     ${tabs ? `<div class="tabs" role="tablist">${tabs.map(t =>
       `<button class="tab" role="tab" aria-selected="${t.id === activeTab}" data-act="tab" data-tab="${t.id}">${esc(t.label)}</button>`
     ).join("")}</div>` : ""}
@@ -1426,8 +1430,8 @@ function personHeader(p, allein){
          <button class="btn sm" type="button" data-act="cancelrename">Abbrechen</button>
        </form>`
     : `<span class="n">${esc(p.name)}</span>
-       <button class="iconbtn" data-act="rename" data-emp="${p.id}"
-         aria-label="Namen ändern" title="Namen ändern">✎</button>
+       ${buero ? "" : `<button class="iconbtn" data-act="rename" data-emp="${p.id}"
+         aria-label="Namen ändern" title="Namen ändern">✎</button>`}
        ${self ? `<span class="tiny muted">(du)</span>` : ""}
        ${buero ? `<span class="status">Admin</span>` : ""}
        ${!buero && p.can_lead ? `<span class="status" title="Kommt als Schichtleitung in Frage">SL</span>` : ""}`;
@@ -1599,7 +1603,8 @@ function adminTeam(){
         sie frei und legt neue Leute an. <b>Zeiterfassung</b>: trägt die Zeiten aller ein und gibt sie frei. Beide
         sehen den Stundenlohn, weil sie damit die Minijob-Grenze prüfen. <b>PubQuiz</b> und
         <b>Reservierungen</b>: verwaltet die Anmeldungen, sobald diese Bereiche im Portal fertig sind. Wer selbst
-        arbeitet und Dienstplan oder Zeiterfassung macht, wechselt oben zwischen „Mein Bereich“ und „Verwaltung“.</p>
+        arbeitet und Dienstplan oder Zeiterfassung macht, wechselt oben rechts mit dem Schalter zwischen „Mein Bereich“ (Person) und
+        „Verwaltung“ (Gebäude).</p>
       <p><b>Aktiv</b> aus nimmt jemanden ganz heraus: Die Person kann dann nichts mehr sehen, das Konto bleibt aber
         bestehen; endgültig gelöscht wird es im Supabase-Dashboard. <b>Schichtleiter</b> entscheidet, wer die
         Schichtleitung übernehmen darf — nur diese Leute lassen sich im Plan mit SL kennzeichnen.
@@ -3319,8 +3324,11 @@ function hilfeBuero(){
   return `
   <p class="h-vor">Vom leeren Monat bis zur Lohnabrechnung ist der Ablauf jeden Monat derselbe.${P && Z ? "" :
     ` Du machst ${P ? "den Dienstplan" : "die Zeiterfassung"}, deshalb stehen hier nur die Kapitel dazu.`}</p>
-  ${hatMein() ? `<p>Du arbeitest auch selbst mit. Deine eigenen Verfügbarkeiten, Schichten und Zeiten findest du oben
-    unter <b>Mein Bereich</b>, alles andere unter <b>Verwaltung</b>.</p>` : ""}
+  ${hatMein() ? `<p>Du arbeitest auch selbst mit. Mit dem kleinen Schalter oben rechts wechselst du den Bereich:</p>
+  <ul class="h-schalter">
+    <li>${IC_PERSON}<span><b>Mein Bereich:</b> deine eigenen Verfügbarkeiten, Schichten und Zeiten.</span></li>
+    <li>${IC_BUERO}<span><b>Verwaltung:</b> alles, was du für das Team machst.</span></li>
+  </ul>` : ""}
   <ol class="h-kette">
     <li><b>Verfügbarkeit</b>Die Mitarbeiter tragen ein, wann sie nicht können.</li>
     <li><b>Planen</b>Die Schichten werden verteilt — von Hand oder per Vorschlag.</li>
@@ -3502,7 +3510,8 @@ function hilfeBuero(){
       <li><b>PubQuiz</b> und <b>Reservierungen:</b> verwaltet die Anmeldungen, sobald diese Bereiche fertig sind.</li>
     </ul>
     <p>Den Stundenlohn sehen beide Leitungsrollen, weil sie damit die Minijob-Grenze prüfen. Wer selbst arbeitet und
-      Dienstplan oder Zeiterfassung macht, wechselt oben zwischen <b>Mein Bereich</b> und <b>Verwaltung</b>.</p>
+      Dienstplan oder Zeiterfassung macht, wechselt oben rechts mit dem Schalter zwischen <b>Mein Bereich</b> (Person) und
+      <b>Verwaltung</b> (Gebäude).</p>
     <ul>
       <li><b>Aktiv:</b> aus nimmt jemanden ganz heraus. Die Person sieht dann nichts mehr vom Team und vom Plan; ihr Konto
         und ihre erfassten Zeiten bleiben erhalten. Wieder an, und alles ist wie vorher.</li>
@@ -3510,7 +3519,7 @@ function hilfeBuero(){
       <li><b>Minijob:</b> an = die Verdienstgrenze wird überwacht. Aus = du trägst die <b>Vertragsstunden</b> ein;
         die Planung achtet dann auf dieses Soll.</li>
     </ul>
-    <p>Mit dem Stift änderst du einen Namen, mit <b>Wieder öffnen</b> gibst du jemandem die schon bestätigte
+    <p>Mit dem Stift änderst du einen Namen (den des Admin-Zugangs ändert nur der Admin selbst in den Einstellungen), mit <b>Wieder öffnen</b> gibst du jemandem die schon bestätigte
       Verfügbarkeit zum Ändern zurück. Am Rechner ziehst du die Karten am Griff in die gewünschte Reihenfolge.</p>`)}
 
   ${hTeil("hb-einst", ++nr + " · Einstellungen", `
@@ -4196,6 +4205,7 @@ async function teamClick(act, el){
       for(const id of weg) await write(aendere("shifts", {is_lead:false}).eq("id", id));
       return true;
     }
+    /* Den Admin-Zugang benennt nur er selbst um, unter „Mein Konto“ */
     case "rename": ui.renaming = el.dataset.emp; ui.formError = ""; render(); return true;
     case "cancelrename": ui.renaming = null; render(); return true;
     case "reopen": {
@@ -4448,7 +4458,7 @@ async function formular(form, kind){
 
   if(kind === "rename"){
     const p = people.find(x => x.id === form.dataset.emp);
-    if(!p) return;
+    if(!p || p.role === "admin") return;
     const name = feldWert(form, "name").trim();
     if(!name){ ui.formError = "Der Name darf nicht leer sein."; render(); return; }
     p.name = name;

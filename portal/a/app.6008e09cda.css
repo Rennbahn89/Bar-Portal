@@ -108,7 +108,7 @@ button{cursor:pointer}
    4 — Kopfzeile
    ============================================================ */
 header.top{position:sticky; top:0; z-index:30; background:var(--surface); border-bottom:1px solid var(--line)}
-.top-in{display:flex; align-items:center; gap:10px; padding:12px 0 14px; min-height:52px}
+.top-in{display:flex; align-items:center; gap:10px; padding:18px 0 18px; min-height:52px}
 .who{font-weight:700; font-size:18px; letter-spacing:-.015em; line-height:1.2; min-width:0}
 .who-t{font-weight:inherit}
 .who span{display:block; margin-top:3px; font-size:12px; font-weight:500; color:var(--ink-2); letter-spacing:0;
@@ -139,11 +139,13 @@ header.top{position:sticky; top:0; z-index:30; background:var(--surface); border
 .tabs.passt{mask-image:none; -webkit-mask-image:none}
 .tabs::-webkit-scrollbar{display:none}
 /* Wechsel zwischen „Mein Bereich“ und „Verwaltung“ */
-.bereich{display:grid; grid-template-columns:1fr 1fr; gap:3px; max-width:360px; padding:3px; margin:0 0 9px;
-  border-radius:10px; background:var(--surface-2)}
-.bereich button{border:0; border-radius:8px; min-height:34px; padding:6px 12px; background:transparent;
-  color:var(--ink-2); font-weight:600; font-size:14px}
-.bereich button[aria-pressed="true"]{background:var(--surface); color:var(--ink); font-weight:700; box-shadow:0 1px 2px rgba(20,26,36,.14)}
+.bereich{display:flex; flex:none; gap:2px; padding:3px; margin-left:4px; border-radius:999px; background:var(--surface-2)}
+.bereich button{display:grid; place-items:center; width:34px; height:30px; padding:0; border:0; border-radius:999px;
+  background:transparent; color:var(--ink-2)}
+.bereich button{position:relative}
+.bereich button::after{content:""; position:absolute; inset:-8px 0}
+.bereich button .ic{width:19px; height:19px}
+.bereich button[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink)}
 .tab{border:none; background:transparent; color:var(--ink-2); font-weight:600; font-size:14px;
   padding:7px 12px; border-radius:8px; white-space:nowrap}
 .tab:hover{color:var(--ink)}
@@ -742,7 +744,7 @@ button.ze-h:disabled{cursor:not-allowed}
   .pl-mx td, .pl-mx .tg{min-width:24px}
   /* Kopf am Handy in zwei Zeilen: oben der Titel über die ganze Breite,
      darunter links Name und Rolle, rechts die Knöpfe */
-  .top-in{flex-wrap:wrap; row-gap:9px; padding:12px 0 13px}
+  .top-in{flex-wrap:wrap; row-gap:15px; padding:20px 0 14px}
   .who{font-size:16px}
   .who.marke{display:contents}
   .who.marke .who-t{flex:1 1 100%; font-size:16px; letter-spacing:-.015em; line-height:1.2}
@@ -775,6 +777,7 @@ button.ze-h:disabled{cursor:not-allowed}
   .top-ic{gap:8px}
   .top-ic .btn.ic-btn{position:relative}
   .top-ic .btn.ic-btn::after{content:""; position:absolute; inset:-8px -5px}
+  .bereich{margin-left:0}
   /* Zustimmungsseite: die Karte nutzt die Breite, der Rand wird schmal */
   .login.vb-seite{padding:12px; place-items:start center}
   .login-card.vb-karte{padding:20px 15px 18px}
@@ -957,3 +960,16 @@ a.btn{text-decoration:none}
 @font-face{font-family:Archivo; font-style:normal; font-weight:100 900; font-display:swap;
   src:url(archivo-2.ff4f17d219.woff2) format("woff2");
   unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+/* Der Umschalter in der Anleitung */
+.h-schalter{list-style:none; padding:0}
+.h-schalter li{display:flex; gap:10px; align-items:flex-start}
+.h-schalter .ic{flex:none; width:20px; height:20px; margin-top:2px; color:var(--accent)}
+
+/* Schmale Handys: Knöpfe und Schalter rücken zusammen, damit der Name ganz dasteht */
+@media (max-width:380px){
+  .top-in{column-gap:7px}
+  .top-ic{gap:4px}
+  .top-ic .btn.ic-btn::after{inset:-8px -2px}
+  .bereich button{width:30px}
+}
