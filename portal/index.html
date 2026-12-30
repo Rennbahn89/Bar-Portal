@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="fassung" content="30.12.2026 um 16:45 Uhr">
+<!-- Für ältere, noch offene Fassungen: const PATCH_AM = "30.12.2026 um 16:45 Uhr" -->
+<title>Portal – Bar Rennbahn Schwabing</title>
+<script>
+/* Erscheinungsbild festlegen, bevor irgendetwas gezeichnet wird: die
+   eigene Wahl, sonst die des Geräts. So gibt es die dunklen Farben nur
+   einmal im Stylesheet, und beim Laden blitzt nichts hell auf. */
+(function(){
+  var t = null;
+  try{ t = localStorage.getItem("rennbahn_theme"); }catch(e){}
+  if(t !== "dark" && t !== "light")
+    t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", t);
+})();
+</script>
+<link rel="preload" href="a/archivo-1.8f704806db.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="a/app.309ab7cf3f.css">
+</head>
+<body>
+<div id="app"><div class="boot">Wird geladen…</div></div>
+<div id="printRoot"></div>
+<noscript><div class="boot">Das Portal braucht JavaScript.</div></noscript>
+<script src="a/supabase-2.50.5.e9eae901ef.js"></script>
+<script src="a/app.a609d63c8c.js"></script>
+</body>
+</html>

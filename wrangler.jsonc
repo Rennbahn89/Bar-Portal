@@ -1,0 +1,10 @@
+{
+  // Portal der Bar Rennbahn: Cloudflare veröffentlicht den Ordner "portal"
+  // unter team.bar-rennbahn.de, sobald sich in diesem Zweig etwas ändert.
+  "name": "teamportal",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./portal" },
+  // Keine zweite öffentliche Adresse neben team.bar-rennbahn.de
+  "workers_dev": false,
+  "preview_urls": false
+}

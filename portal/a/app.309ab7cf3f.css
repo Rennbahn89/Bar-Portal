@@ -1,0 +1,959 @@
+/* ============================================================
+   1 — Farben und Grundwerte
+   ============================================================ */
+:root{
+  --bg:#F2F3F5; --surface:#FFFFFF; --surface-2:#E9EBEF; --line:#D5D9E0;
+  --ink:#171B22; --ink-2:#5A6270; --ink-3:#868E9C;
+  --accent:#A96A12; --accent-ink:#FFFFFF; --accent-soft:#F6E9D5;
+  --ok:#27714F; --ok-soft:#DEF0E6; --ok-line:#9DCDB4;
+  --no:#A8332B; --no-soft:#F8E3E1; --no-line:#E0A9A4;
+  --ok-ink:#FFFFFF; --no-ink:#FFFFFF;      /* Schrift auf vollem Grün und Rot */
+  --shadow:0 1px 2px rgba(20,26,36,.07), 0 10px 28px rgba(20,26,36,.06);
+  --r:10px; --pad:14px;
+}
+:root[data-theme="dark"]{
+  --bg:#12151C; --surface:#1A1F29; --surface-2:#232A36; --line:#2F3743;
+  --ink:#E7EAF0; --ink-2:#99A2B1; --ink-3:#727C8B;
+  --accent:#E0A33C; --accent-ink:#1C1403; --accent-soft:#33291A;
+  --ok:#63C695; --ok-soft:#173627; --ok-line:#2C5C45;
+  --no:#EC8479; --no-soft:#3A1E1C; --no-line:#663631;
+  --ok-ink:#0B2417; --no-ink:#2B0E0B;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 28px rgba(0,0,0,.35);
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:Archivo,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:15px; line-height:1.45; font-variant-numeric:tabular-nums; overflow-x:hidden;
+}
+h1,h2,h3{margin:0; font-weight:700; letter-spacing:-.02em; line-height:1.15}
+.seite-t{font-size:21px; margin:2px 0 14px}
+button,input,textarea{font:inherit; color:inherit; font-variant-numeric:tabular-nums}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:4px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important; scroll-behavior:auto!important}}
+
+/* ============================================================
+   2 — Bausteine
+   ============================================================ */
+.wrap{max-width:1240px; margin:0 auto; padding:0 var(--pad); width:100%}
+.row{display:flex; align-items:center; gap:10px}
+.grow{flex:1; min-width:0}
+.stack{display:grid; gap:14px}
+.muted{color:var(--ink-2)}
+.small{font-size:13px}
+.tiny{font-size:12px}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow)}
+/* Der Inhalt jeder Seite reicht so weit wie der Kopf: vom Titel links bis
+   zum Knopf „Abmelden“ rechts. */
+.spalte{min-width:0}
+.luft{margin-top:14px}
+/* Kleine Nachbemerkung unter einem Knopf oder einer Liste */
+.nb{margin:10px 0 0; font-size:12px; color:var(--ink-2)}
+
+.btn{
+  border:1px solid var(--line); background:var(--surface); color:var(--ink);
+  padding:9px 14px; border-radius:var(--r); font-weight:600; font-size:14px;
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  transition:border-color .12s, background .12s; white-space:nowrap;
+}
+.btn:hover{border-color:var(--ink-3)}
+.btn.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.ghost{background:transparent; border-color:transparent; color:var(--ink-2); padding:7px 9px}
+.btn.ghost:hover{background:var(--surface-2); color:var(--ink)}
+.btn.danger{color:var(--no); border-color:var(--no-line); background:transparent}
+.btn.sm{padding:5px 10px; font-size:13px}
+.btn:disabled{opacity:.45; cursor:not-allowed}
+
+.field{width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:var(--r);
+  background:var(--surface); color:var(--ink)}
+.field:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+.lbl{display:block; font-size:13px; font-weight:600; color:var(--ink-2); margin:0 0 6px}
+.err{color:var(--no); font-size:13px; font-weight:600; margin:0}
+.okmsg{color:var(--ok); font-size:13px; font-weight:600; margin:0}
+
+.pill{display:inline-flex; align-items:center; gap:7px; padding:6px 11px; border-radius:999px;
+  border:1px solid var(--line); background:var(--surface); font-size:13px; font-weight:600; color:var(--ink-2)}
+.pill b{color:var(--ink)}
+.pill.done{background:var(--ok-soft); border-color:var(--ok-line); color:var(--ok)}
+.pill.done b{color:var(--ok)}
+.pill.warn{background:var(--no-soft); border-color:var(--no-line); color:var(--no)}
+.pill.warn b{color:var(--no)}
+.pill.wait{background:var(--accent-soft); border-color:var(--accent); color:var(--accent)}
+
+.banner{padding:12px 14px; border-radius:var(--r); font-size:14px; margin-bottom:14px; border:1px solid}
+.banner.ok{background:var(--ok-soft); border-color:var(--ok-line); color:var(--ok)}
+.banner.info{background:var(--surface); border-color:var(--line); color:var(--ink-2)}
+.banner.bad{background:var(--no-soft); border-color:var(--no-line); color:var(--no)}
+
+/* ============================================================
+   3 — Anmeldung
+   ============================================================ */
+.login{min-height:100dvh; display:grid; place-items:center; padding:22px}
+.login-card{width:100%; max-width:390px; padding:28px 24px 24px}
+.mark{display:flex; align-items:baseline; gap:9px; margin-bottom:22px}
+.mark .dot{width:11px; height:11px; border-radius:50%; background:var(--accent); flex:none; transform:translateY(-2px)}
+.mark h1{font-size:26px}
+.mark p{margin:2px 0 0; font-size:13px; color:var(--ink-2)}
+.switch-link{background:none; border:none; color:var(--ink-2); font-size:13px; text-decoration:underline; padding:6px 0}
+.switch-link:hover{color:var(--ink)}
+.patch{text-align:center; font-size:11px; color:var(--ink-3); margin:30px 0 0}
+.login .patch{margin:18px 0 0}
+.boot{min-height:100dvh; display:grid; place-items:center; color:var(--ink-3); font-size:14px; padding:24px; text-align:center}
+
+/* ============================================================
+   4 — Kopfzeile
+   ============================================================ */
+header.top{position:sticky; top:0; z-index:30; background:var(--surface); border-bottom:1px solid var(--line)}
+.top-in{display:flex; align-items:center; gap:10px; padding:12px 0 14px; min-height:52px}
+.who{font-weight:700; font-size:18px; letter-spacing:-.015em; line-height:1.2; min-width:0}
+.who-t{font-weight:inherit}
+.who span{display:block; margin-top:3px; font-size:12px; font-weight:500; color:var(--ink-2); letter-spacing:0;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+/* Die Zeichenknöpfe im Kopf (Anleitung, neu laden, hell/dunkel):
+   quadratisch und so hoch wie der Knopf „Abmelden“ daneben. Die Zeichen
+   sind gezeichnet, keine Schriftzeichen — so sind sie auf jedem Gerät
+   gleich groß, egal welche Schrift einspringt. */
+.top-ic{display:flex; align-items:center; gap:6px; flex:none}
+.btn.ic-btn{width:31px; min-width:31px; height:31px; padding:0}
+.btn.ic-btn .ic{width:18px; height:18px; display:block}
+/* Das Zahnrad ist hervorgehoben, solange die Einstellungen offen sind */
+.btn.ic-btn[aria-pressed="true"]{background:var(--surface-2); border-color:var(--line); color:var(--ink)}
+/* „Neu laden“ dreht sich, solange geladen wird */
+@keyframes dreht{to{transform:rotate(360deg)}}
+.btn.is-busy{pointer-events:none; opacity:.7}
+.btn.is-busy .ic{animation:dreht .9s linear infinite}
+@media (prefers-reduced-motion:reduce){ .btn.is-busy .ic{animation:none} }
+.sync{font-size:12px; font-weight:600; color:var(--ink-3); white-space:nowrap}
+.sync.saving{color:var(--accent)}
+.sync.bad{color:var(--no)}
+.tabs{display:flex; gap:4px; padding:0 0 8px; overflow-x:auto; scrollbar-width:none;
+  /* weicher Rand rechts, solange noch etwas kommt — sonst sieht niemand,
+     dass sich die Leiste schieben lässt. Bewusst ohne Einrasten: das
+     zöge die Leiste von der Stelle weg, an die render() sie stellt. */
+  mask-image:linear-gradient(to right, #000 calc(100% - 22px), transparent);
+  -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 22px), transparent)}
+.tabs.passt{mask-image:none; -webkit-mask-image:none}
+.tabs::-webkit-scrollbar{display:none}
+/* Wechsel zwischen „Mein Bereich“ und „Verwaltung“ */
+.bereich{display:grid; grid-template-columns:1fr 1fr; gap:3px; max-width:360px; padding:3px; margin:0 0 9px;
+  border-radius:10px; background:var(--surface-2)}
+.bereich button{border:0; border-radius:8px; min-height:34px; padding:6px 12px; background:transparent;
+  color:var(--ink-2); font-weight:600; font-size:14px}
+.bereich button[aria-pressed="true"]{background:var(--surface); color:var(--ink); font-weight:700; box-shadow:0 1px 2px rgba(20,26,36,.14)}
+.tab{border:none; background:transparent; color:var(--ink-2); font-weight:600; font-size:14px;
+  padding:7px 12px; border-radius:8px; white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--surface-2); color:var(--ink)}
+main{padding:16px 0 110px}
+
+/* ============================================================
+   5 — Monatsleiste
+   ============================================================ */
+.monthbar{display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap}
+.mnav{display:flex; align-items:center; gap:8px; min-width:0}
+.mnav .m{font-size:20px; font-weight:700; letter-spacing:-.02em; white-space:nowrap}
+.arrow{flex:none; width:38px; height:38px; padding:0; border-radius:9px; font-size:17px}
+.macts{display:flex; gap:8px; margin-left:auto}
+
+/* ============================================================
+   6 — Mitarbeiterkalender
+   ============================================================ */
+/* Eine Zeile je Tag: Datum links, wer nicht kann in der Mitte, eigener Zustand rechts */
+.days{display:flex; flex-direction:column; gap:5px}
+.drow{
+  display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r);
+  padding:9px 11px; min-height:52px; color:inherit; font:inherit;
+  transition:border-color .12s;
+}
+.drow:hover:not(:disabled){border-color:var(--ink-3)}
+.drow:disabled{cursor:default}
+.drow .dt{font-weight:700; white-space:nowrap; width:54px; flex:none; font-size:15px}
+.drow .dt em{font-style:normal; color:var(--ink-2); font-weight:600; font-size:13px}
+/* eigene Klassennamen, damit keine Regel aus Kopfzeile oder Anmeldung hereinwirkt */
+.drow .wer{flex:1; min-width:0; font-size:13px; font-weight:600; color:var(--no); line-height:1.35}
+.drow .wer.frei{color:var(--ink-3); font-weight:500}
+.drow .kreuz{flex:none; width:26px; height:26px; border-radius:50%; border:1.5px solid var(--line);
+  display:grid; place-items:center; font-size:14px; font-weight:700; color:transparent}
+.drow.off{background:var(--no-soft); border-color:var(--no-line)}
+.drow.off .dt{color:var(--no)}
+.drow.off .kreuz{background:var(--no); border-color:var(--no); color:#fff}
+.drow.heute{box-shadow:inset 0 0 0 2px var(--accent)}
+.drow.zu{background:var(--surface-2); border-style:dashed; min-height:40px; opacity:.75}
+.drow.zu .dt{color:var(--ink-3)}
+.drow.zu .wer{color:var(--ink-3); font-weight:500; font-style:italic}
+.wsep{height:1px; background:var(--line); margin:6px 2px}
+.hint{margin:0 0 12px; font-size:14px; color:var(--ink-2)}
+.legend{display:flex; gap:16px; flex-wrap:wrap; margin:12px 0 0; font-size:13px; color:var(--ink-2)}
+.legend i{width:12px; height:12px; border-radius:3px; display:inline-block; margin-right:6px; vertical-align:-1px;
+  border:1px solid var(--line); background:var(--surface)}
+.legend .lg-no{background:var(--no-soft); border-color:var(--no-line)}
+.legend .lg-ok{background:var(--ok-soft); border-color:var(--ok-line)}
+.legend .lg-chg{background:var(--accent-soft); border-color:var(--accent)}
+.legend .lg-zu{background:var(--surface-2); border-style:dashed}
+.legend .lg-offen{border-style:dashed; border-color:var(--ink-3)}
+
+.sticky-bar{position:fixed; left:0; right:0; bottom:0; z-index:40;
+  background:var(--surface); border-top:1px solid var(--line);
+  padding:12px var(--pad) calc(12px + env(safe-area-inset-bottom))}
+/* 1240 abzüglich des Seitenrands links und rechts: bündig mit dem Inhalt */
+.sticky-in{max-width:1212px; margin:0 auto}
+.sticky-in .spalte{display:flex; align-items:center; gap:12px}
+
+/* ============================================================
+   7 — Planung
+   ============================================================ */
+.fold{padding:12px 14px}
+.fold summary{display:flex; align-items:center; gap:8px; flex-wrap:wrap; cursor:pointer; list-style:none}
+.fold summary::-webkit-details-marker{display:none}
+.fold .caret{margin-left:auto; color:var(--ink-3); font-size:13px}
+.fold[open] .caret::after{content:"▲"}
+.fold:not([open]) .caret::after{content:"▼"}
+.checklist{margin-bottom:12px}
+.checklist ul{list-style:none; margin:11px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:7px}
+.checklist li{display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600;
+  padding:5px 10px; border-radius:999px; background:var(--surface-2); color:var(--ink-2)}
+.checklist li.yes{background:var(--ok-soft); color:var(--ok)}
+
+.planhead{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px}
+/* Umschalter „Tage / Monat“ und der Filter daneben */
+.pl-bar{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px}
+.seg{display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden; background:var(--surface)}
+.seg > *{height:32px; padding:0 13px; border:0; background:transparent; display:inline-flex; align-items:center;
+  font-size:13px; font-weight:600; color:var(--ink-2)}
+.seg > * + *{border-left:1px solid var(--line)}
+.seg > [aria-pressed="true"], .seg > .an{background:var(--surface-2); color:var(--ink); font-weight:700}
+.pl-filter{height:32px; padding:0 11px; border:1px solid var(--line); border-radius:9px;
+  background:var(--surface); font-size:13px; font-weight:600}
+.pl-filter[aria-pressed="true"]{border-color:var(--accent); background:var(--accent-soft)}
+
+/* Links die Tage oder der Monat, rechts die Stunden. Unter 960 Pixel
+   Breite steht die Stundenübersicht darunter. */
+.pl-wrap{display:grid; gap:14px; align-items:start}
+.pl-main{min-width:0}
+
+/* Tagesansicht: eine Karte je Tag, darin eine Zeile je Schicht */
+.pl-days{display:flex; flex-direction:column; gap:6px}
+.pl-kw{font-size:11px; font-weight:800; letter-spacing:.07em; text-transform:uppercase;
+  color:var(--ink-2); padding:6px 2px 0}
+.pl-kw:first-child{padding-top:0; line-height:16px}
+.pl-day{display:flex; background:var(--surface); border:1px solid var(--line); border-radius:var(--r);
+  scroll-margin-top:calc(var(--kopf, 100px) + 10px)}
+.pl-day.full{background:var(--ok-soft); border-color:var(--ok-line)}
+.pl-day.clash{border-color:var(--no-line)}
+.pl-day.rest{align-items:center; gap:10px; padding:3px 6px 3px 12px;
+  background:var(--surface-2); border-style:dashed; color:var(--ink-2)}
+.pl-ruhe{flex:1; min-width:0; font-size:12.5px; font-style:italic}
+.pl-dh{flex:0 0 82px; padding:10px 0 8px 12px; display:flex; flex-direction:column; align-items:flex-start; gap:4px}
+.pl-d{font-size:14px; white-space:nowrap}
+.pl-day.rest .pl-d{flex:0 0 70px}
+.pl-st{font-size:11px; font-weight:700; padding:1px 7px; border-radius:999px; white-space:nowrap;
+  background:var(--accent-soft); color:var(--ink)}
+.pl-st.ok{background:var(--surface); color:var(--ok)}
+.pl-st.bad{background:var(--no-soft); color:var(--no)}
+.pl-db{flex:1; min-width:0; padding:3px 10px 7px 4px}
+
+.pl-sh{display:flex; align-items:center; gap:8px; padding:4px 0; border-bottom:1px solid var(--surface-2)}
+.pl-day.full .pl-sh{border-bottom-color:var(--ok-line)}
+.pl-lbl{flex:1 1 104px; min-width:0; display:flex; flex-wrap:wrap; align-items:baseline; gap:0 8px;
+  text-align:left; background:none; border:0; padding:2px 0; color:inherit}
+.pl-lbl .t{font-weight:700; font-size:13px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.pl-lbl .n{font-size:12px; font-weight:600; color:var(--ink-2); white-space:nowrap}
+.pl-wer{flex:2 1 150px; min-width:0; height:32px; display:flex; align-items:center; gap:6px;
+  padding:0 9px 0 10px; border-radius:8px; border:1px dashed var(--line); background:var(--surface);
+  color:var(--ink-2); font-size:13px; font-weight:600; text-align:left}
+.pl-wer span{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.pl-wer .ic{flex:none; width:13px; height:13px}
+.pl-wer.filled{border:1px solid var(--accent); background:var(--accent-soft); color:var(--ink); font-weight:700}
+.pl-wer.clash{border-color:var(--no); background:var(--no-soft)}
+.pl-wer[aria-expanded="true"]{border-color:var(--accent)}
+.slbtn{flex:0 0 32px; height:32px; padding:0; border-radius:8px; border:1px solid var(--line);
+  background:var(--surface-2); color:var(--ink-2); font-size:11px; font-weight:800; line-height:1}
+.slbtn.on{background:var(--ok); border-color:var(--ok); color:var(--ok-ink)}
+.slbtn:disabled{opacity:.45}
+
+/* Auswahlliste und Schichteditor klappen unter ihrer Zeile auf */
+.pl-pick, .pl-edit{margin:5px 0 8px; padding:10px; border:1px solid var(--accent); border-radius:var(--r);
+  background:var(--surface); box-shadow:var(--shadow)}
+.pl-pk{display:flex; align-items:center; gap:6px; margin-bottom:5px}
+.pl-gt{flex:1; min-width:0; font-size:10.5px; font-weight:800; letter-spacing:.06em;
+  text-transform:uppercase; color:var(--ink-2)}
+.pl-pick > .pl-gt{margin:9px 0 5px}
+.pl-leer{flex:none; height:28px; padding:0 10px; border:1px solid var(--no-line); border-radius:7px;
+  background:var(--surface); color:var(--no); font-size:12px; font-weight:600}
+.pl-x{flex:none; width:28px; height:28px; padding:0; display:grid; place-items:center;
+  border:1px solid var(--line); border-radius:7px; background:var(--surface); color:var(--ink-2)}
+.pl-x .ic{width:13px; height:13px}
+.pl-leute{display:grid; grid-template-columns:repeat(auto-fill, minmax(165px, 1fr)); gap:5px}
+.pl-p{min-width:0; text-align:left; padding:5px 9px; border-radius:8px; border:1px solid var(--line);
+  background:var(--surface); color:var(--ink)}
+.pl-p:hover:not(:disabled){border-color:var(--ink-3)}
+.pl-p b{font-size:13px}
+.pl-p small{display:block; font-size:11.5px; color:var(--ink-2)}
+.pl-p.sel{border-color:var(--accent); background:var(--accent-soft)}
+.pl-p.warn{border-color:var(--no-line)}
+.pl-p.warn small{color:var(--no)}
+.pl-p:disabled{opacity:.5}
+.pl-slz{margin-left:5px; padding:0 3px; border:1px solid var(--ok-line); border-radius:4px;
+  background:var(--ok-soft); color:var(--ok); font-size:9.5px; font-weight:800; vertical-align:1px}
+.pl-edit{display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end}
+.pl-edit label{flex:1 1 100px; min-width:0; display:flex; flex-direction:column; gap:3px;
+  font-size:12px; font-weight:600; color:var(--ink-2)}
+.pl-edit label:first-child{flex:2 1 160px}
+.pl-edit input{width:100%; min-width:0; height:34px; padding:0 9px; border:1px solid var(--line);
+  border-radius:8px; background:var(--bg); font-size:14px}
+.pl-edit .row{flex:1 1 100%; gap:6px}
+input[type="time"]{
+  -webkit-appearance:none; appearance:none;
+  min-width:0; width:100%; max-width:100%; text-align:center;
+}
+input[type="time"]::-webkit-date-and-time-value{text-align:center; margin:0}
+input[type="time"]::-webkit-calendar-picker-indicator{display:none}
+
+.pl-fuss{display:flex; align-items:center; gap:8px; padding-top:6px}
+.pl-add{flex:none; height:28px; padding:0 9px; border:1px solid var(--line); border-radius:7px;
+  background:var(--surface); font-size:12px; font-weight:600}
+.pl-note{flex:1; min-width:0; height:28px; padding:0 9px; border:1px solid var(--line); border-radius:7px;
+  background:var(--surface); font-size:12.5px}
+.pl-alle{padding:18px; text-align:center; border:1px solid var(--ok-line); border-radius:var(--r);
+  background:var(--ok-soft); color:var(--ok); font-weight:600}
+
+/* Monatsansicht: Personen untereinander, Tage nebeneinander */
+.pl-mx{padding:10px 0 10px 10px}
+.pl-mxs{overflow-x:auto; -webkit-overflow-scrolling:touch; padding-right:10px}
+.pl-mx table{width:100%; border-collapse:separate; border-spacing:2px; font-size:11.5px}
+.pl-mx th{font-weight:700; padding:0}
+.pl-mx .nm{position:sticky; left:0; z-index:1; background:var(--surface); text-align:left; white-space:nowrap;
+  font-size:12.5px; padding:0 8px 0 2px}
+.pl-mx thead .nm, .pl-mx thead .std{font-size:11px; color:var(--ink-2); vertical-align:bottom; padding-bottom:3px}
+.pl-mx .tg{width:100%; min-width:20px; border:0; background:none; padding:0 0 3px; color:var(--ink);
+  font-size:11.5px; font-weight:700; line-height:1.15; text-align:center}
+.pl-mx .tg small{display:block; font-size:9.5px; font-weight:600}
+.pl-mx .tg.zu{color:var(--ink-3)}
+.pl-mx td{height:24px; min-width:20px; text-align:center; border-radius:5px; background:var(--bg);
+  color:var(--ink-2); font-size:10.5px; font-weight:800}
+.pl-mx td.zu{background:var(--surface-2)}
+.pl-mx td.ab{background:var(--no-soft); color:var(--no)}
+.pl-mx td.da{background:var(--accent-soft); color:var(--ink)}
+.pl-mx td.sl{background:var(--ok); color:var(--ok-ink)}
+.pl-mx td.clash{background:var(--no); color:var(--no-ink)}
+.pl-mx .std{background:none; text-align:right; white-space:nowrap; padding:0 2px 0 6px;
+  font-size:11.5px; font-weight:700; color:var(--ink)}
+.pl-mx .std.over{color:var(--no)}
+/* Die Ergebniszeile steht abgesetzt unter einem durchgehenden Strich */
+.pl-mx .strich td{height:auto; padding:6px 0 4px; background:none}
+.pl-mx .strich div{height:2px; border-radius:1px; background:var(--line)}
+.pl-mx .sum td.s{border:1px solid var(--accent); background:var(--accent-soft); color:var(--ink); font-size:11.5px}
+.pl-mx .sum td.s.voll{border-color:var(--ok-line); background:var(--ok-soft); color:var(--ok)}
+.pl-mx .sum td.s.zu{border-color:transparent; background:var(--surface-2)}
+.pl-leg{margin:8px 10px 0 2px; font-size:12px; color:var(--ink-2)}
+
+/* Stunden je Person: die Leiste wächst mit jeder Schicht */
+.pl-std{padding:12px 12px 4px}
+.pl-std h2{font-size:15px}
+.pl-std > p{margin:2px 0 6px; font-size:12px; color:var(--ink-2)}
+.pl-pr{padding:6px 0; border-top:1px solid var(--surface-2)}
+.pl-pr .o{display:flex; align-items:baseline; gap:8px}
+.pl-pr .nm{flex:1; min-width:0; font-size:13px; font-weight:700}
+.pl-pr .w{flex:none; font-size:12.5px; font-weight:700; white-space:nowrap}
+.pl-bal{height:5px; margin:4px 0 2px; border-radius:999px; background:var(--surface-2); overflow:hidden}
+.pl-bal i{display:block; height:100%; border-radius:999px; background:var(--accent)}
+.pl-pr.voll .pl-bal i{background:var(--ok)}
+.pl-pr.over .pl-bal i{background:var(--no)}
+.pl-pr.over .w{color:var(--no)}
+.pl-pr small{display:block; font-size:11.5px; color:var(--ink-2)}
+.pl-pr .slh{color:var(--ok); font-weight:700}
+.pl-flag{display:inline-block; margin-left:6px; padding:1px 6px; border-radius:999px; white-space:nowrap;
+  background:var(--no); color:var(--no-ink); font-size:10.5px; font-weight:700; vertical-align:1px}
+.pl-flag.lo{background:var(--accent-soft); color:var(--ink)}
+
+.iconbtn{border:none; background:transparent; color:var(--ink-3); font-size:16px; padding:2px 4px; line-height:1; flex:none}
+.iconbtn:hover{color:var(--ink)}
+.chip{border:1px solid var(--line); background:var(--surface-2); color:var(--ink);
+  padding:6px 10px; border-radius:999px; font-size:13px; font-weight:600}
+.chip:hover{border-color:var(--ink-3)}
+.chip.sel{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.empty-note{font-size:13px; color:var(--ink-3); padding:6px 0}
+
+/* ============================================================
+   8 — Listen, Team, Einstellungen
+   ============================================================ */
+.panel{padding:16px; margin-bottom:14px}
+.panel h2{font-size:17px; margin-bottom:4px}
+.panel > p{margin:0 0 14px; color:var(--ink-2); font-size:14px}
+.status{font-size:12px; font-weight:700; padding:3px 8px; border-radius:999px; background:var(--surface-2); color:var(--ink-2)}
+.status.yes{background:var(--ok-soft); color:var(--ok)}
+
+/* Schalter — eine Zeile je Einstellung, Beschriftung links, Schalter rechts */
+.sw{display:flex; align-items:center; justify-content:space-between; gap:14px;
+  padding:10px 0; min-height:44px; cursor:pointer; user-select:none;
+  border-top:1px solid var(--line)}
+.sw:first-child{border-top:none}
+.sw > span.sw-t{font-size:14px; font-weight:600; min-width:0}
+.sw:has(input:disabled){cursor:not-allowed}
+.sw:has(input:disabled) > span.sw-t{color:var(--ink-3)}
+.sw input{position:absolute; opacity:0; width:0; height:0; pointer-events:none}
+.sw-b{flex:none; width:40px; height:24px; border-radius:999px; position:relative;
+  background:var(--surface-2); border:1px solid var(--line); transition:background .15s, border-color .15s}
+.sw-b::after{content:""; position:absolute; top:2px; left:2px; width:18px; height:18px; border-radius:50%;
+  background:#fff; box-shadow:0 1px 3px rgba(10,14,20,.35); transition:transform .15s}
+.sw input:checked + .sw-b{background:var(--accent); border-color:var(--accent)}
+.sw input:checked + .sw-b::after{transform:translateX(16px)}
+.sw input:disabled + .sw-b{opacity:.35}
+.sw input:focus-visible + .sw-b{outline:2px solid var(--accent); outline-offset:3px}
+
+/* Zeile mit Zahleneingabe, gleiche Optik wie die Schalterzeilen */
+.swnum{display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:9px 0; min-height:44px; border-top:1px solid var(--line)}
+.swnum > .t{font-size:14px; font-weight:600; min-width:0}
+.swnum input{flex:none; width:78px; text-align:right; padding:7px 9px; font-size:14px; font-weight:600;
+  border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink)}
+.swnum input:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+.swnum .e{font-size:13px; font-weight:500; color:var(--ink-3); flex:none}
+
+/* Eine Karte je Person */
+.pcard{border:1px solid var(--line); border-radius:var(--r); padding:11px 13px; margin-bottom:9px}
+.pcard.off{opacity:.55}
+.pcard .ph{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px}
+.pcard .ph .n{font-weight:700; font-size:16px}
+/* Zustand und Knopf bleiben rechts, auch wenn die Zeile umbricht */
+.pcard .ph .stat, .pcard .ph .ropen{margin-left:auto}
+
+/* Gruppenkopf in der Teamliste */
+.grp{font-size:11px; font-weight:800; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--ink-3); margin:10px 0 7px; display:flex; align-items:center; gap:9px}
+.pcard + .grp{margin-top:18px}
+.grp::after{content:""; height:1px; flex:1; background:var(--line)}
+
+/* Reihenfolge ändern: am Griff ziehen */
+.grip{flex:none; cursor:grab; color:var(--ink-3); font-size:15px; line-height:1;
+  padding:4px 3px; margin-left:-3px; user-select:none}
+.grip:active{cursor:grabbing}
+.grip:hover{color:var(--ink-2)}
+/* Am Touchgerät gibt es kein Ziehen — dort sortiert allein die Gruppierung */
+@media (hover:none){ .grip{display:none} }
+.pcard.dragging{opacity:.4}
+.pcard.dropbefore{box-shadow:inset 0 3px 0 0 var(--accent)}
+.pcard.dropafter{box-shadow:inset 0 -3px 0 0 var(--accent)}
+/* Die Schalter einer Person stehen nebeneinander, so viele wie passen:
+   zwei am Handy, fünf am Rechner. Eine Karte ist dann zwei, drei Zeilen
+   hoch statt sieben. */
+.pswitches{display:grid; grid-template-columns:repeat(auto-fill,minmax(136px,1fr)); column-gap:22px; margin-top:4px}
+.pswitches .sw, .pswitches .swnum{border-top:none}
+.pswitches .swnum{grid-column:span 2}
+/* Am Handy steht der fünfte Schalter allein und bekommt die ganze Zeile */
+@media (max-width:560px){ .pswitches.rollen > :last-child{grid-column:1 / -1} }
+.pr-kopf{margin:12px 0 -2px; font-size:12px; font-weight:700; color:var(--ink-2)}
+.pr-text{margin:8px 0 0; font-size:13px; color:var(--ink-2)}
+.pr-text b{color:var(--ink); font-weight:600}
+.wertz{display:flex; justify-content:space-between; gap:14px; padding:10px 0; border-top:1px solid var(--line); font-size:14px}
+.renameform{display:flex; align-items:center; gap:6px; flex:1; min-width:0}
+.renameform input{flex:1; min-width:0; padding:6px 9px; font-size:15px; font-weight:600;
+  border:1px solid var(--accent); border-radius:8px; background:var(--surface); color:var(--ink)}
+.renameform input:focus{outline:none; box-shadow:0 0 0 3px var(--accent-soft)}
+
+/* Immer zwei Zeilen je Person: oben der Name, unten links die Schichten
+   und rechts der Betrag. So rutscht nie etwas unter den Namen. */
+
+.tpl{border:1px solid var(--line); border-radius:var(--r); padding:10px 12px; margin-bottom:8px}
+.tpl .hd{font-weight:700; margin-bottom:6px; font-size:14px}
+.tpl .line{display:grid; grid-template-columns:minmax(0,1fr) 188px 32px;
+  gap:6px; align-items:center; margin-bottom:8px}
+.tpl .times{display:grid; grid-template-columns:1fr 1fr; gap:6px; min-width:0}
+.tpl input{padding:6px 8px; font-size:13px; border:1px solid var(--line); border-radius:8px; background:var(--bg); min-width:0; width:100%}
+.tpl .rm{width:30px; height:30px; padding:0; flex:none; border-radius:8px;
+  border:1px solid var(--line); background:var(--surface); color:var(--ink-3);
+  font-size:15px; line-height:1; display:inline-flex; align-items:center; justify-content:center}
+.tpl .rm:hover{border-color:var(--no-line); color:var(--no)}
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.lohn-felder{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px}
+/* Aufklappbare Erläuterung unter einer Liste */
+.mehr{margin-top:14px; font-size:13px; color:var(--ink-2)}
+.mehr summary{cursor:pointer; font-weight:600; color:var(--ink); padding:6px 0; list-style:none}
+.mehr summary::-webkit-details-marker{display:none}
+.mehr summary::before{content:"▸ "; color:var(--ink-3)}
+.mehr[open] summary::before{content:"▾ "}
+.mehr p{margin:6px 0 0; line-height:1.55}
+
+/* ============================================================
+   9 — Dienstplan für Mitarbeiter
+   ============================================================ */
+.plan-filter{display:flex; gap:6px; margin-bottom:12px}
+.plan-day{border:1px solid var(--line); border-radius:var(--r); padding:10px 13px; margin-bottom:8px; background:var(--surface)}
+.plan-day.mine{border-color:var(--accent); background:var(--accent-soft)}
+.plan-day .hd{font-weight:700; margin-bottom:4px}
+/* Eine Zeile je Schicht: Zeit, Bezeichnung, Person — in festen Spalten,
+   damit das Auge in jeder Zeile an derselben Stelle findet, was es sucht. */
+.plan-day .sh{display:grid; grid-template-columns:98px minmax(0,1fr) auto; gap:10px;
+  align-items:baseline; font-size:14px; padding:2px 0}
+.plan-day .sh .zt{font-weight:600; white-space:nowrap}
+.plan-day .sh .lb{color:var(--ink-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.plan-day .sh .wn{white-space:nowrap; font-weight:600}
+.plan-day .sh .wn.offen{color:var(--ink-3); font-weight:500}
+.plan-day .sh.me .zt, .plan-day .sh.me .wn{color:var(--accent); font-weight:700}
+.plan-day .cm{font-size:13px; color:var(--ink-2); margin-top:6px; font-style:italic}
+
+/* ============================================================
+   10 — Dialog und Druckvorschau
+   ============================================================ */
+.overlay{position:fixed; inset:0; z-index:60; background:rgba(8,10,14,.6); display:flex; padding:16px; overflow:auto}
+.dialog{max-width:400px; margin:auto; padding:22px; width:100%}
+.dialog p{margin:0 0 18px; font-size:15px}
+.dialog .row{justify-content:flex-end}
+.sheetwrap{max-width:780px; margin:auto; width:100%}
+.sheetbar{display:flex; gap:8px; align-items:center; margin-bottom:10px}
+.sheetbar .t{color:#fff; font-weight:700; flex:1}
+.sheet{background:#fff; color:#15181d; padding:24px; border-radius:12px}
+.sheet h1{font-size:20px; margin:0 0 2px; letter-spacing:-.02em; color:#15181d}
+.sheet .pd-sub{font-size:12px; color:#5b6069; margin:0 0 16px}
+
+/* Die Tabellendarstellung wird erzwungen, damit keine Regel der App sie aushebeln kann */
+.sheet table{display:table; width:100%; border-collapse:collapse; table-layout:fixed; margin:0}
+.sheet thead{display:table-header-group}
+.sheet tbody{display:table-row-group}
+.sheet tr{display:table-row}
+.sheet th, .sheet td{
+  display:table-cell; vertical-align:top; text-align:left;
+  aspect-ratio:auto; border-radius:0; background:none; box-shadow:none;
+}
+.sheet th{font-size:11px; font-weight:700; color:#5b6069; padding:0 8px 6px; border-bottom:1px solid #8d949c}
+.sheet td{font-size:13px; font-weight:400; padding:5px 8px; word-break:break-word; color:#15181d}
+.sheet tr.pd-start > td{border-top:1px solid #dcdfe4}
+.sheet tr.pd-first > td{border-top:none}
+.sheet td.pd-day{font-weight:700; white-space:nowrap}
+.sheet tr.pd-we td.pd-day{border-left:3px solid #15181d; padding-left:5px}
+.sheet td.pd-time{white-space:nowrap; color:#4a4f57}
+.sheet td.pd-who{font-weight:600}
+.sheet td.pd-rest{color:#8a8f97; font-style:italic}
+.sheet td.pd-note{color:#5b6069; font-style:italic; font-size:12px; padding-top:0}
+.sheet .pd-open{color:#9aa0a8; font-weight:500}
+.sheet .pd-sl{display:inline-block; margin-left:5px; padding:0 4px; border:1px solid #15181d;
+  border-radius:3px; font-size:10px; font-weight:700; vertical-align:1px}
+.sheet .pd-sum{margin-top:16px; padding-top:10px; border-top:1px solid #dcdfe4; font-size:12px; color:#3a3e45}
+.sheet .pd-sum b{color:#15181d}
+.sheet .pd-sum span{display:inline-block; margin:0 14px 4px 0}
+
+/* ============================================================
+   11 — Zeiterfassung
+   Zwei Präfixe: ze- für den Mitarbeiter und den Editor einer Schicht,
+   der in beiden Rollen benutzt wird, za- für das Büro. Zustände stehen
+   als is-* am Elternelement, damit keine fremde Regel hereinwirkt.
+   Alles ist für 390 px gebaut; breiter wird nur ergänzt.
+   ============================================================ */
+.ze-top{padding:12px 14px; margin-bottom:12px}
+.ze-top .ze-state{font-size:15px; font-weight:600}
+.ze-nums{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin-top:10px}
+.ze-num{background:var(--surface-2); border-radius:var(--r); padding:7px 9px; min-width:0}
+.ze-nv{display:block; font-size:17px; font-weight:700; letter-spacing:-.02em; white-space:nowrap}
+.ze-nl{display:block; font-size:11px; font-weight:600; color:var(--ink-2); white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis}
+.ze-pills{display:flex; flex-wrap:wrap; gap:7px; margin-top:10px}
+
+/* ---- Eine Schicht in der Liste des Mitarbeiters ---- */
+.ze-days{display:flex; flex-direction:column; gap:6px}
+.ze-day{background:var(--surface); border:1px solid var(--line); border-radius:var(--r)}
+.ze-day.is-adm{border-color:var(--ok-line); background:var(--ok-soft)}
+/* Hat der Mitarbeiter eine Zeit geändert oder eine Schicht nachgetragen,
+   ist sie hinterlegt: in beiden Erscheinungsbildern der warme Akzentton. */
+.ze-day.is-chg{border-color:var(--accent); background:var(--accent-soft)}
+.ze-day.is-open{border-color:var(--accent); border-style:solid}
+/* Ein Editor, der unter einer Liste aufgeht (neue Schicht), braucht
+   denselben Abstand wie der Knopf, an dessen Stelle er tritt. */
+.za-rows + .ze-day, .ze-days + .ze-day{margin-top:8px}
+
+.ze-row{display:flex; align-items:center; gap:8px; padding:0 8px 0 11px}
+.ze-head{flex:1; min-width:0; display:flex; align-items:center; gap:10px; text-align:left;
+  background:none; border:none; color:inherit; font:inherit; padding:7px 0; min-height:56px}
+.ze-head:disabled{cursor:default}
+.ze-dt{flex:none; width:52px; font-weight:700; font-size:15px; white-space:nowrap}
+.ze-dt em{font-style:normal; color:var(--ink-2); font-weight:600; font-size:13px}
+.ze-tx{flex:1; min-width:0}
+.ze-times{display:block; font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ze-times small{font-weight:600; font-size:11.5px; color:var(--ink-2); margin-left:5px}
+.ze-sub{display:block; font-size:12px; color:var(--ink-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ze-day > .ze-diff{margin:0 11px 11px}
+
+/* Die zwei Haken nebeneinander, in der Reihenfolge, in der sie gesetzt
+   werden: links der des Büros, rechts der des Mitarbeiters. Beim Büro
+   ist der linke ein Knopf, beim Mitarbeiter sind beide nur Anzeige. */
+.ze-ok2{flex:none; display:flex; gap:4px; padding-right:3px}
+.ze-h{width:40px; height:40px; border-radius:50%; display:grid; place-items:center;
+  border:1.5px solid var(--line); background:var(--surface); color:var(--ink-3);
+  font-size:13px; font-weight:700; line-height:1; padding:0}
+.ze-h.is-on{border-color:var(--ok); background:var(--ok); color:var(--surface)}
+/* wartet auf das Büro: der Mitarbeiter hat etwas geändert */
+.ze-h.is-chg{border-color:var(--accent); color:var(--accent)}
+button.ze-h:disabled{cursor:not-allowed}
+
+/* ---- Der Editor einer Schicht ---- */
+.ze-edit{display:grid; gap:10px; padding:11px 12px 12px; border-top:1px solid var(--line)}
+.ze-day.is-open > .ze-edit:first-child{border-top:none}
+.ze-two{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px}
+.ze-t{font-size:16px; padding:10px 8px}
+/* Alle Felder im Editor bleiben Tippflächen — auch das Auswahlfeld für
+   die Person, das sonst flacher ausfällt als ein Knopf. */
+.ze-edit .field{min-height:46px}
+.ze-edit select.field{font-size:15px}
+/* Pause und Schichtleitung: Beschriftung, Stellfläche, Knopf. Feste
+   Spalten, damit die beiden Zeilen genau untereinander stehen. */
+.ze-line{display:grid; grid-template-columns:minmax(0, 1fr) auto 54px; align-items:center; gap:8px}
+.ze-line .lbl{margin:0}
+.ze-kurz{height:44px; padding:0; border-radius:var(--r); border:1px solid var(--line);
+  background:var(--surface); color:var(--ink); font-size:13px; font-weight:700}
+.ze-kurz:disabled{opacity:.35; cursor:not-allowed}
+.ze-spin{flex:none; display:flex; align-items:center; gap:6px}
+.ze-spinb{flex:none; width:44px; height:44px; padding:0; border-radius:var(--r);
+  border:1px solid var(--line); background:var(--surface); color:var(--ink);
+  font-size:19px; font-weight:700; line-height:1}
+.ze-spinb:disabled{opacity:.35; cursor:not-allowed}
+.ze-spinv{flex:none; width:62px; text-align:center; font-size:16px; font-weight:600; padding:10px 4px;
+  border:1px solid var(--line); border-radius:var(--r); background:var(--bg); color:var(--ink)}
+.ze-spinv:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+.ze-calc{background:var(--surface-2); border-radius:var(--r); padding:9px 11px; font-size:13.5px}
+.ze-calc b{font-size:16px}
+.ze-calc i{display:block; font-style:normal; font-size:12px; color:var(--ink-2); margin-top:2px}
+.ze-warn{display:block; color:var(--no); font-size:12.5px; font-weight:700; margin-top:3px}
+.ze-btns{display:flex; gap:8px}
+.ze-btns .btn{min-height:46px; flex:1; white-space:normal; line-height:1.2}
+/* Das Kreuz neben dem breiten Hauptknopf: ein Quadrat. Die Regel braucht
+   dieselbe Tiefe wie die Zeile darüber, sonst gewinnt dort flex:1. */
+.ze-btns .ze-x{flex:0 0 46px; width:46px; min-width:46px; padding:0; font-size:17px}
+.ze-diff{font-size:12.5px; line-height:1.45; background:var(--accent-soft); border:1px solid var(--line);
+  border-radius:var(--r); padding:8px 10px}
+.ze-diff b{font-weight:700}
+.ze-diff .btn{margin-left:6px}
+.ze-anote{font-size:12.5px; color:var(--ink-2); font-style:italic}
+/* Breiter Knopf unter oder über einer Liste */
+.ze-add{display:block; width:100%; margin-top:8px; min-height:46px;
+  white-space:normal; line-height:1.3; padding:10px 12px}
+.ze-add.oben{margin:0 0 10px}
+.ze-add + .hint{margin-top:10px}
+.ze-fuss .btn{min-height:46px}
+
+/* ---- Büro: die zwei Schritte ---- */
+.za-steps{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-bottom:13px}
+.za-step{border:1px solid var(--line); background:var(--surface); border-radius:var(--r);
+  padding:8px 6px; min-height:54px; color:var(--ink-2); font-size:11.5px; font-weight:600;
+  line-height:1.3; text-align:center; display:flex; flex-direction:column; justify-content:center; gap:1px}
+.za-step b{display:block; color:var(--ink); font-size:13px}
+.za-step[aria-selected="true"]{background:var(--accent-soft); border-color:var(--accent)}
+.za-step.is-done{border-color:var(--ok-line)}
+.za-step.is-done b::after{content:" ✓"; color:var(--ok)}
+
+/* ---- Büro: Kopf eines Tages — zurück, und Tag für Tag blättern ---- */
+.za-phead{display:flex; align-items:center; gap:8px; margin-bottom:10px}
+.za-zurueck{flex:none; min-height:46px}
+.za-pnav{display:flex; align-items:center; gap:8px; flex:1; min-width:0}
+.za-pnav .arrow{width:46px; height:46px}
+.za-pname{flex:1; min-width:0; font-size:17px; font-weight:700; letter-spacing:-.02em;
+  text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+/* ---- Büro: Zeilen (Tage in der Übersicht, Schichten im Tag) ---- */
+.za-rows{display:flex; flex-direction:column; gap:8px}
+/* Spalten einer Flexbox schrumpfen sonst nicht unter ihren Inhalt — der
+   aufgeklappte Editor würde die Seite breiter machen als den Bildschirm. */
+.za-rows > *{min-width:0}
+.za-row{display:flex; align-items:center; gap:8px; background:var(--surface);
+  border:1px solid var(--line); border-radius:var(--r); padding:5px 7px 5px 11px; min-height:62px}
+.za-row.is-adm{border-color:var(--ok-line); background:var(--ok-soft)}
+.za-row.is-miss{border-style:dashed}
+.za-row.is-chg{border-color:var(--accent); background:var(--accent-soft)}
+.za-row.is-leer{opacity:.8}
+.za-rb{flex:1; min-width:0; align-self:stretch; text-align:left; background:none; border:none;
+  color:inherit; font:inherit; padding:6px 0; display:flex; align-items:center; gap:10px}
+.za-rb:disabled{cursor:default}
+.za-rd{flex:none; width:52px; font-weight:700; font-size:14px; white-space:nowrap}
+.za-rm{flex:1; min-width:0; font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.za-rs{display:block; min-width:0; font-size:12px; color:var(--ink-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+/* Vorschlag aus dem Plan: Name oben, Zeit darunter. Nebeneinander ginge
+   am Handy der Name verloren, weil die Zeitzeile nicht schrumpft. */
+.za-rt{flex:1; min-width:0; display:flex; flex-direction:column; gap:1px}
+.za-rt .za-rm{flex:none}
+/* Tageszeile der Übersicht: drei fette Felder nebeneinander, keine
+   zweite Zeile und nichts in Grau. */
+.za-tag{gap:0}
+.za-tag > span{font-weight:700; font-size:13px; white-space:nowrap; color:var(--ink)}
+.za-tag .za-rd{width:46px}
+.za-tag .za-rp{min-width:118px; padding-right:8px}
+.za-tag .za-ri{min-width:90px}
+/* Das Zeichen zum Auf- und Zuklappen: + wenn zu, − wenn offen. */
+.za-zu{flex:none; width:26px; text-align:center; font-size:18px; font-weight:700; color:var(--ink-3)}
+/* Das rote Kreuz am Vorschlag: „hat nicht stattgefunden". Eigene
+   Tippfläche neben der Zeile, nicht Teil des Aufklappens. */
+.za-weg{flex:none; width:40px; height:40px; border-radius:50%; display:grid; place-items:center;
+  border:1.5px solid var(--no-line); background:var(--surface); color:var(--no);
+  font-size:15px; font-weight:700; line-height:1; padding:0}
+.za-weg:hover{background:var(--no-soft)}
+/* Das Zeichen rechts in der Tagesliste ist ein Zustand, kein Knopf: kein
+   Rahmen, keine Fläche — sonst tippt man darauf und es passiert nichts. */
+.za-mark{flex:none; width:36px; text-align:center; font-size:19px; font-weight:700; color:var(--ink-2)}
+.za-mark.is-ok{color:var(--ok)}
+.za-foot{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px}
+.za-foot .btn{min-height:46px}
+.za-foot .grow{font-size:13px}
+
+/* ---- Büro: Abschluss ---- */
+.za-chk{list-style:none; margin:0 0 14px; padding:0}
+.za-chk li{display:flex; gap:9px; align-items:baseline; padding:5px 0; font-size:14px}
+.za-chk li i{flex:none; font-style:normal; font-weight:700; color:var(--ink-3); width:18px}
+.za-chk li.is-done i{color:var(--ok)}
+.za-chk li small{display:block; color:var(--ink-2); font-size:12.5px}
+/* Stunden je Mitarbeiter als Tabelle: ein Name, drei Zahlen. Rechts-
+   bündig und mit festen Ziffernbreiten, damit die Spalten sich lesen
+   wie auf einem Lohnzettel. */
+.za-tab{margin-top:4px}
+.za-tr{display:grid; grid-template-columns:minmax(0,1fr) 62px 62px 68px; gap:8px; align-items:center;
+  padding:8px 0; border-top:1px solid var(--line); font-size:14px}
+.za-tr > span{text-align:right; white-space:nowrap}
+.za-tr > .za-tn{text-align:left; white-space:normal; min-width:0}
+.za-th{border-top:none; padding:0 0 6px; font-size:11.5px; font-weight:700; color:var(--ink-3)}
+.za-th .lang{display:none}
+.za-tn b{display:block; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.za-tn small{display:block; font-size:12px; color:var(--ink-2)}
+.za-tn .pill{margin-top:4px; padding:2px 8px; font-size:11.5px}
+.za-tg{font-weight:700}
+.za-tr.is-leer > span{color:var(--ink-3)}
+.za-tr.is-leer > .za-tn b{color:var(--ink)}
+.za-tsum{border-top:2px solid var(--line); font-weight:700}
+.za-csv{display:flex; gap:8px; flex-wrap:wrap; margin-top:14px}
+.za-csv .btn{flex:1; min-height:46px; min-width:140px}
+
+/* ============================================================
+   12 — Kleine und große Bildschirme
+   ============================================================ */
+@media (max-width:760px){
+  .macts{width:100%; margin-left:0}
+  .macts .btn{flex:1; padding:9px 6px; font-size:13px}
+  .mnav{flex:1}
+  .mnav .m{font-size:19px; flex:1; text-align:center}
+  .panel{padding:14px}
+  /* Planung: das Datum steht über den Schichten statt links daneben */
+  .pl-day:not(.rest){flex-direction:column}
+  .pl-dh{flex:none; flex-direction:row; align-items:center; gap:8px; padding:8px 12px 0}
+  .pl-db{padding:2px 10px 7px 12px}
+  /* Unter 16 Pixel Schrift zoomt das iPhone beim Antippen in ein Feld */
+  .pl-note, .pl-edit input{font-size:16px}
+  .pl-note::placeholder{font-size:13px}
+  /* In der Monatsübersicht bleiben die Felder groß genug zum Tippen */
+  .pl-mx td, .pl-mx .tg{min-width:24px}
+  /* Kopf am Handy in zwei Zeilen: oben der Titel über die ganze Breite,
+     darunter links Name und Rolle, rechts die Knöpfe */
+  .top-in{flex-wrap:wrap; row-gap:9px; padding:12px 0 13px}
+  .who{font-size:16px}
+  .who.marke{display:contents}
+  .who.marke .who-t{flex:1 1 100%; font-size:16px; letter-spacing:-.015em; line-height:1.2}
+  .who.marke span{flex:1 1 0; min-width:0; margin-top:0; font-size:12.5px}
+  .lohn-felder{grid-template-columns:1fr 1fr}
+  .lohn-felder > :nth-child(3){grid-column:1 / -1}
+  .two-col{grid-template-columns:1fr}
+  .planhead{flex-direction:column; gap:7px}
+  .planhead .pill{width:100%; justify-content:center}
+  /* Bezeichnung über die volle Breite, darunter Zeiten und Löschknopf bündig */
+  .tpl .line{grid-template-columns:minmax(0,1fr) 32px; row-gap:6px}
+  .tpl .line > input[data-f="label"]{grid-column:1 / -1; grid-row:1}
+  .tpl .times{grid-column:1 / 2; grid-row:2}
+  .tpl .rm{grid-column:2 / 3; grid-row:2}
+  .sync{display:none}
+  main{padding-bottom:120px}
+  .plan-day .sh{grid-template-columns:92px minmax(0,1fr) auto; gap:8px}
+  /* Zeiterfassung am Handy: Knöpfe teilen sich die Zeile, nichts ragt heraus */
+  .za-foot .btn{flex:1 1 auto; min-width:46%}
+  .za-foot .grow{flex-basis:100%}
+  .sticky-in .spalte{flex-wrap:wrap; row-gap:9px}
+  .ze-fuss .grow{flex-basis:100%; white-space:nowrap}
+  .ze-fuss .btn{flex:1 1 0; min-width:0; white-space:normal}
+  /* Am Handy sind die Haken Tippflächen in voller Größe */
+  .ze-h{width:44px; height:44px}
+  .za-weg{width:44px; height:44px}
+  /* Die Zeichenknöpfe im Kopf bleiben so groß, wie sie aussehen — die
+     Tippfläche reicht unsichtbar darüber hinaus (39 × 45 Pixel; die
+     Maße zählen ab der Innenkante des 1 Pixel breiten Rands). */
+  .top-ic{gap:8px}
+  .top-ic .btn.ic-btn{position:relative}
+  .top-ic .btn.ic-btn::after{content:""; position:absolute; inset:-8px -5px}
+  /* Zustimmungsseite: die Karte nutzt die Breite, der Rand wird schmal */
+  .login.vb-seite{padding:12px; place-items:start center}
+  .login-card.vb-karte{padding:20px 15px 18px}
+  .vb-rahmen{padding:13px 13px 11px; max-height:50dvh}
+  .einl-felder{grid-template-columns:1fr}
+}
+
+@media (min-width:960px){
+  /* Die Stundenübersicht steht rechts und bleibt beim Rollen im Bild */
+  .pl-wrap{grid-template-columns:minmax(0, 1fr) 290px}
+  /* Bündig mit dem ersten Tag, nicht mit der Zeile „KW …“ darüber:
+     16 Pixel Zeile plus 6 Pixel Abstand */
+  .pl-wrap.tage .pl-std{margin-top:22px}
+  .pl-std{position:sticky; top:calc(var(--kopf, 100px) + 12px);
+    max-height:calc(100vh - var(--kopf, 100px) - 24px); overflow-y:auto}
+}
+@media (min-width:761px){
+  /* Am Rechner feste Spalten, damit Bezeichnung, Person und SL von Tag
+     zu Tag untereinander stehen */
+  .pl-lbl{flex:0 0 250px}
+  .pl-wer{flex:0 1 300px}
+  .pl-leute{grid-template-columns:repeat(auto-fill, minmax(215px, 1fr))}
+
+  .pswitches{grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); column-gap:30px}
+  /* Zeiterfassung: dichtere Zeilen, und Platz für Trennstriche zwischen
+     den drei Feldern der Tageszeile. */
+  .za-row{min-height:54px}
+  .za-tag > span{font-size:14px}
+  .za-tag .za-rd{width:52px}
+  .za-tag .za-rp, .za-tag .za-ri{border-left:1px solid var(--line);
+    padding-left:16px; margin-left:16px}
+  .za-tag .za-rp{min-width:160px}
+  .za-rt{flex-direction:row; align-items:baseline; gap:14px}
+  .za-step{font-size:12.5px}
+  .za-step b{font-size:14px}
+  .za-tr{grid-template-columns:minmax(0,1fr) 120px 120px 120px; gap:12px}
+  .za-th .lang{display:inline}
+  .za-th .kurz{display:none}
+}
+
+/* ============================================================
+   13 — Anleitung
+   Die Abbildungen (.h-fig) enthalten die echten Bausteine der App,
+   stillgelegt. Eigene Regeln gibt es nur für den Rahmen und für die
+   wenigen Stellen, an denen ein span einen Knopf oder ein Feld mimt.
+   ============================================================ */
+.hilfe{max-width:760px}
+.hilfe section{scroll-margin-top:110px}
+.hilfe h2{font-size:20px; margin:30px 0 10px; padding-top:18px; border-top:1px solid var(--line)}
+.hilfe h3{font-size:15px; margin:18px 0 6px}
+.hilfe p, .hilfe li{font-size:15px; line-height:1.55}
+.hilfe p{margin:0 0 10px}
+.hilfe ol, .hilfe ul{margin:0 0 12px; padding-left:22px}
+.hilfe li{margin-bottom:5px}
+.h-vor{font-size:16px!important}
+.h-inhalt{display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 0}
+.h-fig{margin:12px 0 16px; border:1px solid var(--line); border-radius:14px; background:var(--bg); overflow:hidden}
+.h-bild{padding:12px; user-select:none}
+.h-bild > :last-child{margin-bottom:0}
+.h-fig figcaption{padding:9px 12px; border-top:1px solid var(--line); background:var(--surface);
+  font-size:13px; line-height:1.6; color:var(--ink-2)}
+.h-nr{display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; flex:none;
+  background:var(--ink); color:var(--bg); font-size:11.5px; font-weight:700; line-height:1;
+  vertical-align:1px; margin:0 3px}
+.h-tipp{border-left:3px solid var(--accent); background:var(--accent-soft);
+  padding:10px 12px; border-radius:0 var(--r) var(--r) 0; font-size:14px!important; margin:12px 0 14px!important}
+/* Der Ablauf des Monats als Kette nummerierter Karten */
+.h-kette{list-style:none; counter-reset:kette; display:grid; gap:8px; padding:0!important; margin:12px 0 4px!important;
+  grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}
+.h-kette li{counter-increment:kette; background:var(--surface); border:1px solid var(--line); border-radius:var(--r);
+  padding:10px 12px 10px 42px; position:relative; font-size:13px!important; line-height:1.45!important;
+  color:var(--ink-2); margin:0!important}
+.h-kette li::before{content:counter(kette); position:absolute; left:11px; top:11px; width:22px; height:22px;
+  border-radius:50%; background:var(--accent); color:var(--accent-ink); font-size:12px; font-weight:700;
+  display:grid; place-items:center}
+.h-kette li b{display:block; color:var(--ink); font-size:14px}
+/* Kopfzeile und Fußleiste als Ausschnitt */
+.h-kopf{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:0 12px}
+.h-kopf .tabs{align-items:center; flex-wrap:wrap; overflow:visible}
+/* Fünf Zeichen mit ihren Nummern: im Bild dürfen sie umbrechen */
+.h-kopf .top-in{flex-wrap:wrap; row-gap:8px}
+.h-kopf .top-ic{flex-wrap:wrap; flex:0 1 auto; gap:6px 0}
+.h-kopf .who{flex:1 1 100%}
+.h-kopf .tab{padding:7px 9px}
+.h-leiste{display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--line);
+  border-radius:var(--r); padding:10px 12px; margin-top:8px}
+.h-feld{display:grid; place-items:center; text-align:center}
+.ze-spinv.h-feld{height:44px; padding:0}
+.sw-b.h-an{background:var(--accent); border-color:var(--accent)}
+.sw-b.h-an::after{transform:translateX(16px)}
+.h-bild .slbtn{display:grid; place-items:center}
+.h-bild .pl-filter{display:inline-flex; align-items:center}
+.h-bild .pl-p{display:block}
+.h-bild .macts, .h-bild .pl-sh, .h-bild .pl-pk, .h-bild .plan-filter,
+.h-bild .za-foot, .h-bild .za-row, .h-bild .drow, .h-bild .ze-row{align-items:center}
+
+/* ============================================================
+   14 — Nutzungsvereinbarung und Zugang anlegen
+   ============================================================ */
+.vb{font-size:14.5px; line-height:1.55}
+.vb-titel{font-size:19px; margin:0 0 4px}
+.vb-stand{font-size:12.5px; color:var(--ink-2); margin:0 0 14px}
+.vb h3{font-size:12.5px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-2);
+  margin:22px 0 2px; padding-top:16px; border-top:1px solid var(--line)}
+.vb h4{font-size:15px; font-weight:700; letter-spacing:-.01em; margin:16px 0 6px}
+.vb p{margin:0 0 9px}
+.vb ul{margin:0 0 9px; padding-left:20px}
+.vb li{margin:0 0 5px}
+.vb > :last-child{margin-bottom:0}
+/* Zustimmungsseite: breiter als die Anmeldung, der Text rollt in seinem
+   Rahmen, damit Haken und Knopf im Bild bleiben. */
+.login-card.vb-karte{max-width:640px}
+.vb-rahmen{max-height:min(52dvh,560px); overflow-y:auto; -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain; border:1px solid var(--line); border-radius:var(--r);
+  background:var(--bg); padding:16px 16px 14px; margin-bottom:16px}
+.vb-haken{display:flex; gap:11px; align-items:flex-start; font-size:14px; line-height:1.45; cursor:pointer}
+.vb-haken input{flex:none; width:22px; height:22px; margin:0; accent-color:var(--accent)}
+.vb-neben{display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:10px}
+a.btn{text-decoration:none}
+.vb-akt{display:flex; flex-wrap:wrap; gap:8px}
+.vb-lesen{max-width:760px}
+.vb-lesen .vb{font-size:15px}
+
+/* Team: Zustimmung je Person */
+.pv{margin:8px 0 0; font-size:12px; color:var(--ink-3)}
+.pv.offen{color:var(--no)}
+
+/* Team: neue Person anlegen */
+.einl{border:1px solid var(--line); border-radius:var(--r); padding:0 13px; margin-bottom:14px}
+.einl summary{cursor:pointer; font-weight:700; font-size:14px; padding:11px 0; list-style:none}
+.einl summary::-webkit-details-marker{display:none}
+.einl summary::before{content:"+"; display:inline-block; width:16px; color:var(--accent); font-weight:800}
+.einl[open] summary::before{content:"–"}
+.einl-form{display:grid; gap:12px; padding:2px 0 14px; max-width:580px}
+.einl-felder{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.einl-weg{border:none; padding:0; margin:0; min-width:0; display:grid; gap:9px}
+.einl-weg legend{padding:0}
+.einl-weg label{display:flex; gap:10px; align-items:flex-start; font-size:14px; line-height:1.4; cursor:pointer}
+.einl-weg input{flex:none; width:18px; height:18px; margin:1px 0 0; accent-color:var(--accent)}
+.einl-form > .btn{justify-self:start}
+.einl-erg{border:1px solid var(--ok-line); background:var(--ok-soft); border-radius:var(--r);
+  padding:12px 13px; margin:2px 0 14px; font-size:14px; max-width:580px}
+.einl-erg p{margin:0 0 10px}
+.einl-erg .nb{color:var(--ink)}
+.einl-pw{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 10px}
+.einl-pw code{font:700 19px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; letter-spacing:.04em;
+  background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:8px;
+  padding:8px 12px; -webkit-user-select:all; user-select:all}
+
+/* ============================================================
+   15 — Druck
+   ============================================================ */
+#printRoot{display:none}
+@media print{
+  header.top, .sticky-bar, main, .login, .overlay, .boot{display:none!important}
+  body{background:#fff; color:#000}
+  #printRoot{display:block!important}
+  #printRoot .sheet{padding:0; border-radius:0}
+  #printRoot .sheet h1{font-size:15pt}
+  #printRoot .sheet .pd-sub{font-size:8.5pt; margin-bottom:4mm}
+  #printRoot .sheet th{font-size:7.5pt; padding:0 2mm 1.5mm}
+  #printRoot .sheet td{font-size:8.5pt; padding:1mm 2mm}
+  #printRoot .sheet td.pd-note{font-size:7.5pt}
+  #printRoot .sheet .pd-sl{font-size:7pt}
+  #printRoot .sheet .pd-sum{font-size:8pt; margin-top:4mm; padding-top:2mm}
+  #printRoot tr{break-inside:avoid; page-break-inside:avoid}
+  @page{size:A4 portrait; margin:12mm}
+}
+
+/* ============================================================
+   16 — Schrift
+   Archivo (SIL Open Font License) ist in die Datei eingebettet:
+   keine Anfrage an einen fremden Schriftendienst, kein Nachladen.
+   Zwei Teile wie beim Original: Grundzeichen und erweitertes Latein
+   für Namen wie Željko oder Łukasz.
+   ============================================================ */
+@font-face{font-family:Archivo; font-style:normal; font-weight:100 900; font-display:swap;
+  src:url(archivo-1.8f704806db.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Archivo; font-style:normal; font-weight:100 900; font-display:swap;
+  src:url(archivo-2.ff4f17d219.woff2) format("woff2");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
