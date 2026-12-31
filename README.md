@@ -2,4 +2,4 @@
 
 Dieser Zweig wird von Cloudflare automatisch veröffentlicht: Ordner `portal/` → https://team.bar-rennbahn.de
 
-Der Zweig `main` enthält die frühere Fassung für GitHub Pages und bleibt, bis alle umgezogen sind.
+Der Zweig `website` ist die Website https://bar-rennbahn.de. Der Zweig `main` zeigt unter der alten GitHub-Adresse nur noch einen Hinweis auf den Umzug.

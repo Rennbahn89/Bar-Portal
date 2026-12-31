@@ -1797,7 +1797,7 @@ function adminSettings(){
   <div class="card panel">
     <h2>${esc(monthLabel(ui.monthKey))}</h2>
     <p>Zuteilungen leeren behält Schichten und Eintragungen. Zurücksetzen baut den Monat neu aus den Vorlagen auf.</p>
-    <div class="row">
+    <div class="row" style="flex-wrap:wrap">
       <button class="btn" data-act="clearmonth">Zuteilungen leeren</button>
       <button class="btn danger" data-act="resetmonth">Monat zurücksetzen</button>
     </div>
@@ -3288,8 +3288,8 @@ function hilfeMitarbeiter(){
     </ol>
     ${hFig(`<div class="days">
         <div class="drow"><span class="dt">Mo <em>2.</em></span><span class="wer frei">alle können</span><span class="kreuz">×</span></div>
-        <div class="drow off"><span class="dt">Di <em>3.</em></span><span class="wer">Matilda M.</span><span class="kreuz">×</span>${hNr(1)}</div>
-        <div class="drow"><span class="dt">Mi <em>4.</em></span><span class="wer">Fritz L., Simon S.</span><span class="kreuz">×</span>${hNr(2)}</div>
+        <div class="drow off"><span class="dt">Di <em>3.</em></span><span class="wer">Anna K.</span><span class="kreuz">×</span>${hNr(1)}</div>
+        <div class="drow"><span class="dt">Mi <em>4.</em></span><span class="wer">Ben T., Clara W.</span><span class="kreuz">×</span>${hNr(2)}</div>
         <div class="drow zu"><span class="dt">So <em>8.</em></span><span class="wer">Ruhetag</span>${hNr(3)}</div>
       </div>
       ${hLeiste("1 Tag markiert", "Bestätigen")}`,
@@ -3304,11 +3304,11 @@ function hilfeMitarbeiter(){
     ${hFig(`<div class="banner ok">Deine Schichten: <b>7</b> · rund <b>54,5</b> Stunden</div>
       <div class="plan-filter"><span class="chip sel">Alle Schichten</span><span class="chip">Nur meine</span>${hNr(1)}</div>
       <div class="plan-day mine"><div class="hd">Freitag, 6. November</div>
-        <div class="sh me"><span class="zt">16:30–01:00</span><span class="lb">Frühschicht</span><span class="wn">Nils K. (SL)</span></div>
-        <div class="sh"><span class="zt">19:00–04:00</span><span class="lb">Spätschicht 1</span><span class="wn">Michael G.</span></div>
+        <div class="sh me"><span class="zt">16:30–01:00</span><span class="lb">Frühschicht</span><span class="wn">Ole P. (SL)</span></div>
+        <div class="sh"><span class="zt">19:00–04:00</span><span class="lb">Spätschicht 1</span><span class="wn">Jan F.</span></div>
       </div>
       <div class="plan-day"><div class="hd">Samstag, 7. November</div>
-        <div class="sh"><span class="zt">16:30–01:00</span><span class="lb">Frühschicht</span><span class="wn">Louis K.</span></div>
+        <div class="sh"><span class="zt">16:30–01:00</span><span class="lb">Frühschicht</span><span class="wn">Tom E.</span></div>
         <div class="sh"><span class="zt">19:00–04:00</span><span class="lb">Spätschicht 1</span><span class="wn offen">offen</span></div>
       </div>`,
       `${hNr(1)} Mit <b>Nur meine</b> blendest du alles aus, was dich nicht betrifft. <b>(SL)</b> hinter einem
@@ -3440,17 +3440,17 @@ function hilfeBuero(){
       <div class="pl-day"><div class="pl-dh"><span class="pl-d"><b>Di</b> 1.</span><span class="pl-st">1 offen</span></div>
         <div class="pl-db">
           <div class="pl-sh"><span class="pl-lbl"><span class="t">Frühschicht</span><span class="n">17:30–02:00</span></span>${hNr(6)}
-            <span class="pl-wer filled"><span>Florian S.</span>${IC_PFEIL}</span><span class="slbtn on">SL</span>${hNr(5)}</div>
+            <span class="pl-wer filled"><span>David R.</span>${IC_PFEIL}</span><span class="slbtn on">SL</span>${hNr(5)}</div>
           <div class="pl-sh"><span class="pl-lbl"><span class="t">Spätschicht</span><span class="n">20:00–02:00</span></span>
             <span class="pl-wer"><span>Person wählen</span>${IC_PFEIL}</span>${hNr(4)}<span class="slbtn">SL</span></div>
           <div class="pl-pick">
             <div class="pl-pk"><span class="pl-gt">Verfügbar · wenigste Stunden zuerst</span><span class="pl-x">${IC_ZU}</span></div>
             <div class="pl-leute">
-              <span class="pl-p"><b>Nils K.</b><small>0,0 Std. · noch 603,00 € bis zur Grenze</small></span>
-              <span class="pl-p"><b>Matilda M.</b><span class="pl-slz">SL</span><small>38,5 von 120,0 Std.</small></span>
+              <span class="pl-p"><b>Ole P.</b><small>0,0 Std. · noch 603,00 € bis zur Grenze</small></span>
+              <span class="pl-p"><b>Anna K.</b><span class="pl-slz">SL</span><small>38,5 von 120,0 Std.</small></span>
             </div>
             <div class="pl-gt">Hat für diesen Tag abgesagt</div>
-            <div class="pl-leute"><span class="pl-p warn"><b>Alicia R.</b><small>hat abgesagt · 6,0 Std.</small></span></div>
+            <div class="pl-leute"><span class="pl-p warn"><b>Eva S.</b><small>hat abgesagt · 6,0 Std.</small></span></div>
           </div>
         </div></div>`,
       `${hNr(1)} <b>Vorschlag</b> besetzt alle noch offenen Schichten automatisch. ${hNr(2)} <b>Freigeben</b> macht
@@ -3516,8 +3516,8 @@ function hilfeBuero(){
       <li>Zum Schluss <b>✓ Tag abschließen</b>.</li>
     </ol>
     ${hFig(`<div class="za-rows">
-        <div class="za-row is-schicht is-adm"><div class="za-rb"><span class="za-rm">Florian S.</span><span class="za-zu">+</span></div>${hHaken(true, false, hNr(1))}</div>
-        <div class="za-row is-miss"><div class="za-rb"><span class="za-rt"><span class="za-rm">Alicia R.</span>
+        <div class="za-row is-schicht is-adm"><div class="za-rb"><span class="za-rm">David R.</span><span class="za-zu">+</span></div>${hHaken(true, false, hNr(1))}</div>
+        <div class="za-row is-miss"><div class="za-rb"><span class="za-rt"><span class="za-rm">Eva S.</span>
           <span class="za-rs">Vorschlag aus dem Plan · 20:00–02:00</span></span><span class="za-zu">+</span></div>${hNr(2)}
           <span class="za-weg">✕</span>${hNr(3)}</div>
       </div>
@@ -3557,8 +3557,8 @@ function hilfeBuero(){
       </ul>
       <div class="za-tab">
         <div class="za-tr za-th"><span class="za-tn">Name</span><span>Normal</span><span>SL</span><span>Gesamt</span></div>
-        <div class="za-tr"><span class="za-tn"><b>Florian S.</b><small>14 Schichten</small></span><span>62,50</span><span>48,00</span><span class="za-tg">110,50</span></div>
-        <div class="za-tr"><span class="za-tn"><b>Alicia R.</b><small>6 Schichten</small></span><span>41,25</span><span>0,00</span><span class="za-tg">41,25</span></div>
+        <div class="za-tr"><span class="za-tn"><b>David R.</b><small>14 Schichten</small></span><span>62,50</span><span>48,00</span><span class="za-tg">110,50</span></div>
+        <div class="za-tr"><span class="za-tn"><b>Eva S.</b><small>6 Schichten</small></span><span>41,25</span><span>0,00</span><span class="za-tg">41,25</span></div>
       </div>
       <div class="za-csv"><span class="btn primary">Summen (CSV)</span><span class="btn">Einzelschichten (CSV)</span></div>`,
       `Abschließen verlangt die ersten beiden Punkte. Der dritte bleibt sichtbar offen, hält aber nichts auf.`)}
@@ -3586,7 +3586,7 @@ function hilfeBuero(){
     </ul>
     <p>In beiden Fällen steht die Person sofort in der Liste. Beim ersten Öffnen stimmt jede Person der
       <b>Nutzungsvereinbarung</b> zu; unten auf jeder Karte siehst du, ob und wann das geschehen ist.</p>
-    ${hFig(`<div class="pcard sel"><div class="ph"><div class="grow"><h3>Florian S.</h3><p>Festangestellt, Schichtleiter</p></div><span class="iconbtn">✎</span></div>
+    ${hFig(`<div class="pcard sel"><div class="ph"><div class="grow"><h3>David R.</h3><p>Festangestellt, Schichtleiter</p></div><span class="iconbtn">✎</span></div>
         <div class="pc-monat"><span>Januar <b class="ja">bestätigt</b></span><span class="btn sm">Wieder öffnen</span></div>
         <h4>Rollen</h4><div class="pswitches">
           <span class="sw"><span class="sw-t">Mitarbeiter</span><span class="sw-b h-an"></span></span>

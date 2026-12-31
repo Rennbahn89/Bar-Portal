@@ -3,8 +3,8 @@
    ============================================================ */
 :root{
   --bg:#F2F3F5; --surface:#FFFFFF; --surface-2:#E9EBEF; --line:#D5D9E0;
-  --ink:#171B22; --ink-2:#5A6270; --ink-3:#868E9C;
-  --accent:#A96A12; --accent-ink:#FFFFFF; --accent-soft:#F6E9D5;
+  --ink:#171B22; --ink-2:#5A6270; --ink-3:#636B79;
+  --accent:#935A0B; --accent-ink:#FFFFFF; --accent-soft:#F6E9D5;
   --ok:#27714F; --ok-soft:#DEF0E6; --ok-line:#9DCDB4;
   --no:#A8332B; --no-soft:#F8E3E1; --no-line:#E0A9A4;
   --ok-ink:#FFFFFF; --no-ink:#FFFFFF;      /* Schrift auf vollem Grün und Rot */
@@ -13,7 +13,7 @@
 }
 :root[data-theme="dark"]{
   --bg:#12151C; --surface:#1A1F29; --surface-2:#232A36; --line:#2F3743;
-  --ink:#E7EAF0; --ink-2:#99A2B1; --ink-3:#727C8B;
+  --ink:#E7EAF0; --ink-2:#99A2B1; --ink-3:#8A94A3;
   --accent:#E0A33C; --accent-ink:#1C1403; --accent-soft:#33291A;
   --ok:#63C695; --ok-soft:#173627; --ok-line:#2C5C45;
   --no:#EC8479; --no-soft:#3A1E1C; --no-line:#663631;
@@ -995,7 +995,7 @@ a.btn{text-decoration:none}
 /* ============================================================
    17 — Reservierungen
    ============================================================ */
-.rv-top{display:flex; align-items:center; gap:10px; margin-bottom:14px}
+.rv-top{display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap}
 .rv-top .seite-t{margin:0}
 .rv-raster{display:grid; gap:22px; grid-template-columns:minmax(0,1fr)}
 .rv-links{display:grid; gap:8px; align-content:start; min-width:0}
