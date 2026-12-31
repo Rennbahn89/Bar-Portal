@@ -435,7 +435,7 @@ const senden=(f,daten,danke)=>f.addEventListener('submit',async e=>{
   const d=daten(),a=await server({aktion:'anfrage',webseite:$('[name=webseite]',f).value,...d});
   b.disabled=false;b.textContent=alt;
   ok.classList.toggle('nein',!a.ok);ok.textContent=a.ok?danke(d):(a.fehler||PANNE).replace(POST,d.art==='quiz'?POSTQUIZ:POST);
-  if(a.ok){f.reset();f.classList.add('fertig');f.scrollIntoView({block:'nearest'})}
+  if(a.ok){f.reset();markiere();pruefe();f.classList.add('fertig');f.scrollIntoView({block:'nearest'})}
 });
 senden($('#f-quiz'),()=>({art:'quiz',tag:v('#q-datum'),name:v('#q-team'),personen:v('#q-anzahl'),email:v('#q-mail'),nachricht:v('#q-sonst')}),
   d=>'Danke, eure Anmeldung für '+datum(d.tag)+' ist da! Wir melden uns per Mail an '+d.email+'. Erst mit unserer Zusage ist euer Platz sicher.');
