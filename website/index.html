@@ -191,12 +191,12 @@ main{flex:1;display:flex;flex-direction:column}
     <div>
       <h2>Infos</h2>
       <dl class="zeilen">
-        <div><dt>Wann</dt><dd>Montags</dd></div><div><dt>Teamgrößen</dt><dd>2–5 Personen</dd></div><div><dt>Eintritt</dt><dd>6 Euro</dd></div><div><dt>Einlass</dt><dd>18 Uhr</dd></div><div><dt>Beginn</dt><dd>19 Uhr</dd></div>
+        <div><dt>Wann</dt><dd id="q-wann">Montags</dd></div><div><dt>Teamgrößen</dt><dd>2–5 Personen</dd></div><div><dt>Eintritt</dt><dd>6 Euro</dd></div><div><dt>Einlass</dt><dd>18 Uhr</dd></div><div><dt>Beginn</dt><dd id="q-beginn">19 Uhr</dd></div>
       </dl>
       <h3 class="bes">Normal Quiz</h3><p>Von Popkultur bis Geschichte, von Sport bis Wissenschaft – gemischte Fragen für jedes Team und jedes Wissenslevel.</p>
       <h3 class="bes">Special Quiz</h3><p>Ein Themenabend für Kenner: Wer sich auskennt, kann hier glänzen.</p>
-      <h2>Termine &amp; Quizzes</h2><p>Aktuell alles Normal Quiz. Tippt auf euren Termin.</p>
-      <dl class="zeilen termine">
+      <h2>Termine &amp; Quizzes</h2><p id="q-themen">Aktuell alles Normal Quiz. Tippt auf euren Termin.</p>
+      <dl class="zeilen termine" id="q-termine">
       <div><dt>Januar 2027</dt><dd><button type="button" class="tag" data-d="2027-01-18" aria-label="18. Januar 2027, Normal Quiz">18.</button><button type="button" class="tag" data-d="2027-01-25" aria-label="25. Januar 2027, Normal Quiz">25.</button></dd></div>
       <div><dt>Februar 2027</dt><dd><button type="button" class="tag" data-d="2027-02-01" aria-label="1. Februar 2027, Normal Quiz">1.</button><button type="button" class="tag" data-d="2027-02-08" aria-label="8. Februar 2027, Normal Quiz">8.</button><button type="button" class="tag" data-d="2027-02-15" aria-label="15. Februar 2027, Normal Quiz">15.</button><button type="button" class="tag" data-d="2027-02-22" aria-label="22. Februar 2027, Normal Quiz">22.</button></dd></div>
       <div><dt>März 2027</dt><dd><button type="button" class="tag" data-d="2027-03-01" aria-label="1. März 2027, Normal Quiz">1.</button><button type="button" class="tag" data-d="2027-03-08" aria-label="8. März 2027, Normal Quiz">8.</button><button type="button" class="tag" data-d="2027-03-15" aria-label="15. März 2027, Normal Quiz">15.</button><button type="button" class="tag" data-d="2027-03-22" aria-label="22. März 2027, Normal Quiz">22.</button><button type="button" class="tag" data-d="2027-03-29" aria-label="29. März 2027, Normal Quiz">29.</button></dd></div>
@@ -272,7 +272,7 @@ main{flex:1;display:flex;flex-direction:column}
 <div class="wrap">
   <div class="kopfteil"><h1 tabindex="-1">Kontakt</h1></div>
     <dl class="zeilen kon">
-      <div><dt>Rund um Reservierungen</dt><dd><a href="mailto:reservierung@bar-rennbahn.de">reservierung@bar-rennbahn.de</a></dd></div>
+      <div><dt>Rund um Reservierungen</dt><dd><a href="mailto:reservierung@bar-rennbahn.de">reservierung@bar-rennbahn.de</a></dd></div><div><dt>Rund ums PubQuiz</dt><dd><a href="mailto:pubquiz@bar-rennbahn.de">pubquiz@bar-rennbahn.de</a></dd></div>
       <div><dt>Sonstige Anfragen</dt><dd><a href="mailto:info@bar-rennbahn.de">info@bar-rennbahn.de</a></dd></div>
       <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/rennbahn.schwabing/?hl=de" target="_blank" rel="noopener">@rennbahn.schwabing</a></dd></div>
       <div><dt>Facebook</dt><dd><a href="https://de-de.facebook.com/RennbahnSchwabing/" target="_blank" rel="noopener">RennbahnSchwabing</a></dd></div>
@@ -377,19 +377,39 @@ addEventListener('click',e=>{if(!e.target.closest('.auf,#nav'))menue(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape')menue(false)});
 
 // PubQuiz: vergangene Termine streichen, Auswahl ins Formular uebernehmen
-const tage=$$('.tag'),qd=$('#q-datum');
-tage.forEach(t=>{if(t.dataset.d<heute){t.disabled=true;t.setAttribute('aria-label',t.getAttribute('aria-label')+', vorbei')}});
+// Beim Laden stehen die zuletzt bekannten Termine da, danach die aus dem Portal.
+const qd=$('#q-datum'),el=(t,o,...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
+const lang=(t,o)=>new Date(t+'T12:00').toLocaleDateString('de-DE',o);
+const markiere=()=>$$('.tag').forEach(t=>t.setAttribute('aria-pressed',t.dataset.d===qd.value));
+$$('.tag').forEach(t=>{if(t.dataset.d<heute){t.disabled=true;t.setAttribute('aria-label',t.getAttribute('aria-label')+', vorbei')}});
 $$('option',qd).forEach(o=>{if(o.value<heute)o.remove()});
-const markiere=()=>tage.forEach(t=>t.setAttribute('aria-pressed',t.dataset.d===qd.value));
-tage.forEach(t=>t.addEventListener('click',()=>{qd.value=t.dataset.d;qd.dispatchEvent(new Event('input',{bubbles:true}));markiere();if(innerWidth<=800)$('#f-quiz').scrollIntoView();$('#q-team').focus({preventScroll:true})}));
+$('#q-termine').addEventListener('click',e=>{const t=e.target.closest('.tag');if(!t||t.disabled)return;qd.value=t.dataset.d;qd.dispatchEvent(new Event('input',{bubbles:true}));markiere();if(innerWidth<=800)$('#f-quiz').scrollIntoView();$('#q-team').focus({preventScroll:true})});
+const quizZeigen=liste=>{
+  const war=qd.value,mon=new Map(),uhr=z=>z.replace(':00','')+' Uhr';
+  liste.forEach(q=>{const m=lang(q.tag,{month:'long',year:'numeric'});if(!mon.has(m))mon.set(m,[]);mon.get(m).push(q)});
+  $('#q-termine').replaceChildren(...[...mon].map(([m,qs])=>el('div',{},el('dt',{textContent:m}),el('dd',{},...qs.map(q=>{
+    const b=el('button',{type:'button',className:'tag',disabled:!q.offen,textContent:+q.tag.slice(8)+'.'});
+    b.dataset.d=q.tag;b.setAttribute('aria-label',lang(q.tag,{weekday:'long',day:'numeric',month:'long'})+', '+q.thema+(q.offen?'':', ausgebucht'));return b})))));
+  const frei=liste.filter(q=>q.offen);
+  qd.replaceChildren(...frei.map(q=>el('option',{value:q.tag,textContent:lang(q.tag,{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})+' – '+q.thema})));
+  if(frei.some(q=>q.tag===war))qd.value=war;
+  const eins=k=>new Set(liste.map(k)).size===1,besonders=liste.filter(q=>q.thema!=='Normal Quiz');
+  $('#q-themen').textContent=!liste.length?'Gerade stehen keine Termine fest. Schaut bald wieder vorbei!'
+    :(eins(q=>q.thema)?'Aktuell alles '+liste[0].thema+'.':besonders.map(q=>q.thema+' am '+lang(q.tag,{day:'numeric',month:'long'})).join(', ')+'.')+' Tippt auf euren Termin.';
+  if(liste.length){
+    $('#q-wann').textContent=eins(q=>new Date(q.tag+'T12:00').getDay())?lang(liste[0].tag,{weekday:'long'})+'s':'Siehe Termine';
+    $('#q-beginn').textContent=eins(q=>q.zeit)?uhr(liste[0].zeit):liste.map(q=>q.zeit).sort()[0].replace(':00','')+' Uhr, je nach Termin';
+  }
+  $('.btn',$('#f-quiz')).disabled=!frei.length;
+  markiere();
+};
 qd.addEventListener('change',markiere);markiere();
 
 // Reservierung: Hinweise zu Wochentag und Anzahlung
 const rd=$('#r-datum'),ra=$('#r-anzahl');rd.min=heute;
 const pruefe=()=>{
-  const n=+ra.value||0,t=[],w=rd.value?new Date(rd.value+'T12:00').getDay():-1;
-  if(w===1)t.push('Montags ist PubQuiz. Bitte meldet euer Team auf der Seite PubQuiz an.');
-  if(w===0)t.push('Geöffnet ist Dienstag bis Samstag ab 19 Uhr.');
+  const n=+ra.value||0,t=[];
+  if(quizTage.includes(rd.value))t.push('An diesem Abend ist PubQuiz, da gibt es keine Reservierungen. Meldet euer Team gerne auf der Seite PubQuiz an.');
   if(gesperrt.includes(rd.value))t.push('An diesem Abend können wir leider keine Reservierungen mehr annehmen.');
   if(rd.value===heute&&new Date().getHours()>=15)t.push('Für heute nehmen wir online nichts mehr an. Kommt gerne einfach vorbei.');
   if(n>=15)t.push('Anzahlung ab 15 Personen: '+n+' × 10 € = '+(n*10).toLocaleString('de-DE')+' € per PayPal.');
@@ -398,7 +418,7 @@ const pruefe=()=>{
 ra.addEventListener('input',pruefe);rd.addEventListener('input',pruefe);
 
 // Formulare: Die Anfrage geht an unseren Server und erscheint im Team-Portal
-const POST='reservierung@bar-rennbahn.de',v=id=>$(id).value.trim();
+const POST='reservierung@bar-rennbahn.de',POSTQUIZ='pubquiz@bar-rennbahn.de',v=id=>$(id).value.trim();
 const PANNE='Das hat gerade nicht geklappt. Prüft eure Internetverbindung oder schreibt uns an '+POST+'.';
 const server=async daten=>{
   try{
@@ -414,7 +434,7 @@ const senden=(f,daten,danke)=>f.addEventListener('submit',async e=>{
   b.disabled=true;b.textContent='Wird gesendet …';ok.textContent='';
   const d=daten(),a=await server({aktion:'anfrage',webseite:$('[name=webseite]',f).value,...d});
   b.disabled=false;b.textContent=alt;
-  ok.classList.toggle('nein',!a.ok);ok.textContent=a.ok?danke(d):a.fehler||PANNE;
+  ok.classList.toggle('nein',!a.ok);ok.textContent=a.ok?danke(d):(a.fehler||PANNE).replace(POST,d.art==='quiz'?POSTQUIZ:POST);
   if(a.ok){f.reset();f.classList.add('fertig');f.scrollIntoView({block:'nearest'})}
 });
 senden($('#f-quiz'),()=>({art:'quiz',tag:v('#q-datum'),name:v('#q-team'),personen:v('#q-anzahl'),email:v('#q-mail'),nachricht:v('#q-sonst')}),
@@ -423,15 +443,14 @@ senden($('#f-res'),()=>({art:'normal',tag:v('#r-datum'),zeit:v('#r-zeit'),name:v
   d=>'Danke, eure Anfrage für '+datum(d.tag)+' ist da! Wir melden uns per Mail an '+d.email+'. Erst mit unserer Zusage ist die Reservierung gültig.');
 
 // Abende, an denen nichts mehr geht: im Formular gleich sagen
-let gesperrt=[],gefragt=false;
+let gesperrt=[],quizTage=[],gefragt=false;
 const sperren=async()=>{
   if(gefragt||!/^#(pubquiz|reservierung)$/.test(location.hash))return;
-  gefragt=true;const a=await server({aktion:'gesperrt'});
+  gefragt=true;const a=await server({aktion:'termine'});
   if(!Array.isArray(a.tage)){gefragt=false;return}
   gesperrt=a.tage;
-  $$('option',qd).forEach(o=>{if(gesperrt.includes(o.value))o.remove()});
-  tage.forEach(t=>{if(gesperrt.includes(t.dataset.d)&&!t.disabled){t.disabled=true;t.setAttribute('aria-label',t.getAttribute('aria-label')+', ausgebucht')}});
-  markiere();pruefe();
+  if(Array.isArray(a.quiz)){quizTage=a.quiz.map(q=>q.tag);quizZeigen(a.quiz)}
+  pruefe();
 };
 addEventListener('hashchange',sperren);
 
