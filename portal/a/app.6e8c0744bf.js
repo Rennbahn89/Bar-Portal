@@ -312,9 +312,11 @@ const ROLLEN = [
   {feld:"can_quiz",    name:"PubQuiz"},
   {feld:"can_reserve", name:"Reservierungen"}
 ];
-const PROFIL_SPALTEN = "id,name,role,active,schedulable,can_lead,can_plan,can_time,can_quiz,can_reserve";
+const PROFIL_SPALTEN = "id,name,role,active,schedulable,can_lead,can_plan,can_time,can_quiz,can_reserve,entfernt_am";
 const personName = id => { const p = people.find(x => x.id === id); return p ? p.name : "?"; };
 const teamList = () => people.filter(p => p.active && p.schedulable);
+/* Gelöschte stehen nur noch wegen ihrer alten Dienste und Zeiten in people */
+const imTeam = () => people.filter(p => !p.weg);
 
 /* ------------------------------------------------------------
    Reihenfolge der Teamliste
@@ -323,7 +325,7 @@ const teamList = () => people.filter(p => p.active && p.schedulable);
    selbst gewählte Reihenfolge (sort_pos), und solange dort
    nichts hinterlegt ist, der Name.
    ------------------------------------------------------------ */
-const GRUPPEN = ["Admin", "Festangestellte", "Minijob", "Nicht eingeplant"];
+const GRUPPEN = ["Admin", "Festangestellt", "Minijob", "Nicht eingeplant"];
 
 function personRank(p){
   if(p.role === "admin") return 0;            // Admin bleibt ganz oben
@@ -639,13 +641,15 @@ async function loadAll(depth){
     can_plan: !!p.can_plan, can_time: !!p.can_time, can_quiz: !!p.can_quiz, can_reserve: !!p.can_reserve,
     minijob: flags[p.id] ? !!flags[p.id].minijob : true,
     soll:    flags[p.id] ? Number(flags[p.id].target_hours) || 0 : 0,
-    pos:     Number(p.sort_pos) || 0
+    pos:     Number(p.sort_pos) || 0,
+    weg:     !!p.entfernt_am
   }));
   sortPeople();
 
   /* Hat der Admin inzwischen eine Rolle umgestellt, gilt sie sofort. Ändert
      sich dadurch der Bereich, wird einmal passend dazu neu geladen. */
   const ich = (r[0].data || []).find(p => p.id === me.id);
+  if(!ich || ich.active === false){ me.active = false; zugangAus(); return false; }
   if(ich) ["role","active","schedulable","can_plan","can_time","can_quiz","can_reserve"].forEach(f => { me[f] = ich[f]; });
   if(imBuero() !== admin || (admin && (darfPlanen() !== plan || darfZeiten() !== zeit || bereiche() !== vorher))) return loadAll(depth);
 
@@ -1423,37 +1427,31 @@ function teamSwitch(label, act, id, an, aus, titel){
     </label>`;
 }
 
-/* Kopfzeile einer Personenkarte: Griff, Name, Kennzeichen, Zustand */
+/* Kopf eines Blatts: Griff, Name, Gruppe */
 function personHeader(p, allein){
-  const self  = p.id === me.id;
   const buero = p.role === "admin";
-  const a     = availOf(p.id);
-
   const griff = allein ? "" : `<span class="grip" draggable="true" data-drag="person" data-emp="${p.id}"
       title="Ziehen, um die Reihenfolge innerhalb der Gruppe zu ändern">⠿</span>`;
+  if(ui.renaming === p.id) return `<div class="ph"><form class="renameform" data-form="rename" data-emp="${p.id}">
+      <input name="name" maxlength="40" value="${esc(p.name)}" autocapitalize="words" aria-label="Name">
+      <span class="row"><button class="btn sm primary" type="submit">Übernehmen</button>
+      <button class="btn sm" type="button" data-act="cancelrename">Abbrechen</button></span>
+    </form></div>`;
+  const art = [buero ? "Admin" : !p.active ? "Zugang aus" : GRUPPEN[personRank(p)]];
+  if(!buero && p.can_lead) art.push("Schichtleiter");
+  if(p.id === me.id) art.push("du");
+  return `<div class="ph"><div class="grow"><h3>${esc(p.name)}</h3><p>${esc(art.join(", "))}</p></div>
+    ${buero ? "" : `<button class="iconbtn" data-act="rename" data-emp="${p.id}"
+      aria-label="Namen von ${esc(p.name)} ändern" title="Namen ändern">✎</button>`}${griff}</div>`;
+}
 
-  const name = ui.renaming === p.id
-    ? `<form class="renameform" data-form="rename" data-emp="${p.id}">
-         <input name="name" maxlength="40" value="${esc(p.name)}" autocapitalize="words" aria-label="Name">
-         <button class="btn sm primary" type="submit">Übernehmen</button>
-         <button class="btn sm" type="button" data-act="cancelrename">Abbrechen</button>
-       </form>`
-    : `<span class="n">${esc(p.name)}</span>
-       ${buero ? "" : `<button class="iconbtn" data-act="rename" data-emp="${p.id}"
-         aria-label="Namen ändern" title="Namen ändern">✎</button>`}
-       ${self ? `<span class="tiny muted">(du)</span>` : ""}
-       ${buero ? `<span class="status">Admin</span>` : ""}
-       ${!buero && p.can_lead ? `<span class="status" title="Kommt als Schichtleitung in Frage">SL</span>` : ""}`;
-
-  /* Das Büro steht nicht im Dienstplan, dort wäre ein Zustand sinnlos */
-  const zustand = buero && p.active ? ""
-    : `<span class="status stat ${p.active && p.schedulable && a.confirmed ? "yes" : ""}">${
-        !p.active ? "inaktiv" : !p.schedulable ? "nicht im Plan" : a.confirmed ? "bestätigt" : "offen"}</span>`;
-
-  const wiederOeffnen = p.active && p.schedulable && a.confirmed
-    ? `<button class="btn sm ropen" data-act="reopen" data-emp="${p.id}">Wieder öffnen</button>` : "";
-
-  return `<div class="ph">${griff}${name}<span class="grow"></span>${zustand}${wiederOeffnen}</div>`;
+/* Hat die Person ihre Verfügbarkeit für den gezeigten Monat bestätigt? */
+function personMonat(p){
+  if(p.role === "admin") return "";
+  const dabei = p.active && p.schedulable, ja = dabei && availOf(p.id).confirmed;
+  return `<div class="pc-monat"><span>${esc(monthLabel(ui.monthKey).split(" ")[0])}
+      <b class="${ja ? "ja" : ""}">${ja ? "bestätigt" : dabei ? "noch offen" : "nicht eingeplant"}</b></span>
+    ${ja ? `<button class="btn sm" data-act="reopen" data-emp="${p.id}">Wieder öffnen</button>` : ""}</div>`;
 }
 
 /* Welche Rollen hat jemand? Als Text, für alle, die sie nicht ändern dürfen */
@@ -1466,7 +1464,7 @@ function personSwitches(p){
   if(!isAdmin()){
     const angaben = [p.can_lead ? "Schichtleiter" : "", p.minijob ? "Minijob"
       : p.soll ? dec(p.soll) + " Std. im Monat" : "Festanstellung"].filter(Boolean);
-    return `<p class="pr-text"><b>${esc(rollenVon(p).join(", ") || "Keine Rolle")}</b> · ${esc(angaben.join(", "))}</p>`;
+    return `<p class="pr-text"><b>${esc(rollenVon(p).join(", ") || "Keine Rolle")}</b><br>${esc(angaben.join(", "))}</p>`;
   }
   const rollen = [
     teamSwitch("Mitarbeiter", "toggleplan", p.id, p.schedulable, false,
@@ -1479,7 +1477,6 @@ function personSwitches(p){
     teamSwitch("Reservierungen", "rollereserv", p.id, p.can_reserve, false, "Beantwortet Reservierungsanfragen und verteilt die Tische")
   ];
   const rows = [
-    teamSwitch("Aktiv", "toggleactive", p.id, p.active, false, ""),
     teamSwitch("Schichtleiter", "togglelead", p.id, p.can_lead, false,
       "Kommt als Schichtleitung in Frage"),
     teamSwitch("Minijob", "toggleminijob", p.id, p.minijob, !config.limitOn,
@@ -1491,10 +1488,74 @@ function personSwitches(p){
         <span class="t">Vertragsstunden</span>
         <input type="text" inputmode="decimal" data-soll="${p.id}"
           value="${p.soll ? dec(p.soll) : ""}" placeholder="0,0" aria-label="Vertragsstunden im Monat">
-        <span class="e">Std./Monat</span>
+        <span class="e">Std.</span>
       </label>`);
-  return `<p class="pr-kopf">Rollen</p><div class="pswitches rollen" role="group" aria-label="Rollen von ${esc(p.name)}">${rollen.join("")}</div>
-    <p class="pr-kopf">Zur Person</p><div class="pswitches" role="group" aria-label="Angaben zu ${esc(p.name)}">${rows.join("")}</div>`;
+  const block = (kopf, zeilen) => `<h4>${kopf}</h4>
+    <div class="pswitches" role="group" aria-label="${kopf}, ${esc(p.name)}">${zeilen}</div>`;
+  return block("Rollen", rollen.join("")) + block("Einsatz", rows.join(""))
+    + block("Zugang", teamSwitch("Aktiv", "toggleactive", p.id, p.active, false,
+        "Aus: Die Person kann sich nicht mehr anmelden, alles andere bleibt"));
+}
+
+/* Löschen: Die Datenbank sagt zuerst, was an der Person hängt. Erst nach
+   der Rückfrage wird wirklich gelöscht. */
+async function personWeg(id){
+  const p = people.find(x => x.id === id);
+  if(!p) return;
+  const ruf = pruefen => sb.rpc("person_loeschen", {p_id:id, p_nur_pruefen:pruefen});
+  const {data:d, error} = await ruf(true);
+  if(error || !d){ sag(fehlerText(error) || "Das hat nicht geklappt. Versuch es noch einmal."); return; }
+  const anz = (n, eins, viele) => n + " " + (n === 1 ? eins : viele);
+  const saetze = [p.name + " endgültig löschen? Das lässt sich nicht rückgängig machen."];
+  if(d.ganz) saetze.push("Zugang, Name und Mailadresse werden komplett gelöscht.");
+  else{
+    const alt = [d.dienste ? anz(d.dienste, "Dienst", "Dienste") : "",
+      d.zeiten ? anz(d.zeiten, "erfasste Zeit", "erfasste Zeiten") : ""].filter(Boolean).join(" und ");
+    saetze.push("Zugang und Mailadresse werden gelöscht. " + alt + (d.dienste + d.zeiten === 1 ? " bleibt" : " bleiben")
+      + " mit dem Namen in den alten Monaten stehen, weil Arbeitszeiten mindestens zwei Jahre aufbewahrt werden müssen.");
+  }
+  if(d.kommende) saetze.push(d.kommende === 1 ? "Ein kommender Dienst wird wieder frei." : d.kommende + " kommende Dienste werden wieder frei.");
+  if(d.offen) saetze.push(d.offen === 1 ? "Achtung: Eine Zeit ist noch nicht freigegeben." : "Achtung: " + d.offen + " Zeiten sind noch nicht freigegeben.");
+  ask(saetze.join(" "), "Endgültig löschen", async () => {
+    if(await write(ruf(false), true)) await reload();
+  }, true);
+}
+
+/* Blättern: Das gewählte Blatt ins Bild holen, falls es nicht ganz zu sehen ist */
+function teamZeigen(weich){
+  const rolle = document.querySelector(".tm-rolle"), blatt = rolle && rolle.querySelector(".pcard.sel");
+  if(!blatt) return;
+  const b = blatt.getBoundingClientRect(), r = rolle.getBoundingClientRect();
+  if(b.left >= r.left - 2 && b.right <= r.right + 2) return;
+  rolle.scrollTo({left: rolle.scrollLeft + b.left - r.left - Math.max(0, r.width < 2 * b.width ? (r.width - b.width) / 2 : 0),
+    behavior: weich ? "smooth" : "auto"});
+}
+/* Gewählten Namen und sein Blatt kennzeichnen, ohne neu zu zeichnen */
+function teamMarke(){
+  document.querySelectorAll(".tm-namen .chip, .tm-rolle .pcard")
+    .forEach(el => el.classList.toggle("sel", el.dataset.emp === ui.teamWer));
+  const leiste = document.querySelector(".tm-namen"), chip = leiste && leiste.querySelector(".chip.sel");
+  if(!chip || leiste.scrollWidth <= leiste.clientWidth) return;
+  const c = chip.getBoundingClientRect(), l = leiste.getBoundingClientRect();
+  if(c.left < l.left + 12 || c.right > l.right - 12) leiste.scrollLeft += c.left - l.left - (l.width - c.width) / 2;
+}
+/* Beim Blättern wandert die Markierung mit, sobald das gewählte Blatt aus dem Bild ist */
+let teamRuht = 0;
+function teamGerollt(){
+  const rolle = document.querySelector(".tm-rolle");
+  if(!rolle) return;
+  document.querySelectorAll(".tm-pf").forEach(k => { k.disabled = k.dataset.dir === "-1" ? rolle.scrollLeft < 4
+    : rolle.scrollLeft > rolle.scrollWidth - rolle.clientWidth - 4; });
+  clearTimeout(teamRuht);
+  teamRuht = setTimeout(() => {
+    if(!rolle.isConnected) return;
+    const r = rolle.getBoundingClientRect();
+    const drin = el => { const b = el.getBoundingClientRect(); return b.left >= r.left - 4 && b.right <= r.right + 4; };
+    const alle = [...rolle.querySelectorAll(".pcard")], jetzt = alle.find(el => el.dataset.emp === ui.teamWer);
+    if(jetzt && drin(jetzt)) return;
+    const neu = alle.find(drin);
+    if(neu){ ui.teamWer = neu.dataset.emp; teamMarke(); }
+  }, 120);
 }
 
 /* Zeile auf der Personenkarte: hat die Person der Vereinbarung zugestimmt? */
@@ -1578,22 +1639,30 @@ async function zugangAnlegen(name, email, weg){
   return res.data;
 }
 
+/* Das Team als Blätter nebeneinander: eins je Person, zum Durchblättern.
+   Die Namen darüber springen direkt hin. */
 function adminTeam(){
-  /* Die Liste steht bereits gruppiert da — hier nur noch die Köpfe setzen */
-  const gruppengroesse = {};
-  people.forEach(p => { gruppengroesse[personRank(p)] = (gruppengroesse[personRank(p)] || 0) + 1; });
+  const liste = imTeam();
+  const groesse = {};
+  liste.forEach(p => { groesse[personRank(p)] = (groesse[personRank(p)] || 0) + 1; });
+  if(!liste.some(p => p.id === ui.teamWer)) ui.teamWer = (liste.find(p => p.role !== "admin") || liste[0] || {}).id;
 
-  let letzterRang = -1;
-  const karten = people.map(p => {
-    const rang = personRank(p);
-    const kopf = rang === letzterRang ? "" : `<p class="grp">${esc(GRUPPEN[rang])}</p>`;
-    letzterRang = rang;
-    return kopf + `<div class="pcard ${p.active ? "" : "off"}" data-drop="person" data-emp="${p.id}">
-        ${personHeader(p, gruppengroesse[rang] < 2)}
-        ${personSwitches(p)}
-        ${vbZeile(p)}
-      </div>`;
+  const namen = GRUPPEN.map((g, rang) => {
+    const wer = liste.filter(p => personRank(p) === rang);
+    return !wer.length ? "" : `<div class="tm-grp"><span>${esc(g)}</span>${wer.map(p =>
+      `<button class="chip ${p.id === ui.teamWer ? "sel" : ""} ${p.active ? "" : "aus"}" data-act="teamwer"
+        data-emp="${p.id}">${esc(p.name)}</button>`).join("")}</div>`;
   }).join("");
+
+  const blaetter = liste.map(p => `
+    <article class="pcard ${p.active ? "" : "off"} ${p.id === ui.teamWer ? "sel" : ""}" data-drop="person" data-emp="${p.id}">
+      ${personHeader(p, groesse[personRank(p)] < 2)}
+      ${personMonat(p)}
+      ${personSwitches(p)}
+      <div class="pc-fuss">${vbZeile(p)}
+        ${isAdmin() && p.role !== "admin"
+          ? `<button class="btn sm danger" data-act="personweg" data-emp="${p.id}">Person löschen</button>` : ""}</div>
+    </article>`).join("");
 
   return `
   <div class="card panel">
@@ -1603,7 +1672,12 @@ function adminTeam(){
     ${ui.formError ? `<div class="banner bad">${esc(ui.formError)}</div>` : ""}
     ${einladenBlock()}
 
-    ${karten || `<p class="muted">Noch niemand eingeladen.</p>`}
+    <div class="tm-namen">${namen}</div>
+    <div class="tm-blatt">
+      <button class="btn tm-pf" data-act="teamblatt" data-dir="-1" aria-label="Zurückblättern">‹</button>
+      <div class="tm-rolle" tabindex="0" role="group" aria-label="Personen, seitlich blättern">${blaetter}</div>
+      <button class="btn tm-pf" data-act="teamblatt" data-dir="1" aria-label="Weiterblättern">›</button>
+    </div>
 
     <details class="mehr">
       <summary>Was bedeuten die Schalter?</summary>
@@ -1615,15 +1689,16 @@ function adminTeam(){
         Quiz-Termine fest und kümmert sich um die Teams. Wer selbst
         arbeitet und Dienstplan oder Zeiterfassung macht, wechselt oben rechts mit dem Schalter zwischen „Mein Bereich“ (Person) und
         „Verwaltung“ (Gebäude).</p>
-      <p><b>Aktiv</b> aus nimmt jemanden ganz heraus: Die Person kann dann nichts mehr sehen, das Konto bleibt aber
-        bestehen; endgültig gelöscht wird es im Supabase-Dashboard. <b>Schichtleiter</b> entscheidet, wer die
+      <p><b>Aktiv</b> aus nimmt jemanden vorübergehend heraus: Die Person kann dann nichts mehr sehen, das Konto bleibt aber
+        bestehen. <b>Person löschen</b> kann nur der Admin, und es lässt sich nicht rückgängig machen. Zugang und Mailadresse
+        sind dann weg; alte Dienste und Zeiten bleiben mit dem Namen stehen. <b>Schichtleiter</b> entscheidet, wer die
         Schichtleitung übernehmen darf — nur diese Leute lassen sich im Plan mit SL kennzeichnen.
         <b>Minijob</b> an heißt, die Verdienstgrenze wird für diese Person überwacht. Ist er aus, trägst du
         stattdessen die <b>Vertragsstunden</b> ein — die Planung sorgt dafür, dass die Person diese Stunden im
         Monat erreicht, und warnt, wenn sie darüber hinausgeht. 0 heißt: kein Soll hinterlegt.</p>
-      <p>Die Liste ist in vier Blöcke geteilt: Admin, Festangestellte, Minijob und alles, was nicht eingeplant
-        wird. Innerhalb eines Blocks bestimmst du am Rechner die Reihenfolge selbst — die Karte am Griff
-        <b>⠿</b> links neben dem Namen an ihren Platz ziehen. So stehen die Leute dann auch in der Planung: in
+      <p>Tipp oben auf einen Namen oder blättere seitlich durch die Karten. Sortiert sind sie nach Admin,
+        Festangestellten, Minijob und allen, die nicht eingeplant werden. Innerhalb einer Gruppe bestimmst du am
+        Rechner die Reihenfolge selbst: die Karte am Griff <b>⠿</b> rechts oben an ihren Platz ziehen. So stehen die Leute dann auch in der Planung: in
         der Monatsansicht und in der Stundenverteilung. Über das Stiftsymbol änderst du einen Namen; so steht er später im ausgedruckten Dienstplan.</p>
     </details>
   </div>`;
@@ -3511,17 +3586,17 @@ function hilfeBuero(){
     </ul>
     <p>In beiden Fällen steht die Person sofort in der Liste. Beim ersten Öffnen stimmt jede Person der
       <b>Nutzungsvereinbarung</b> zu; unten auf jeder Karte siehst du, ob und wann das geschehen ist.</p>
-    ${hFig(`<div class="pcard"><div class="ph"><span class="n">Florian S.</span><span class="iconbtn">✎</span>
-          <span class="status">SL</span><span class="grow"></span><span class="status stat yes">bestätigt</span></div>
-        <div class="pswitches">
+    ${hFig(`<div class="pcard sel"><div class="ph"><div class="grow"><h3>Florian S.</h3><p>Festangestellt, Schichtleiter</p></div><span class="iconbtn">✎</span></div>
+        <div class="pc-monat"><span>Januar <b class="ja">bestätigt</b></span><span class="btn sm">Wieder öffnen</span></div>
+        <h4>Rollen</h4><div class="pswitches">
           <span class="sw"><span class="sw-t">Mitarbeiter</span><span class="sw-b h-an"></span></span>
           <span class="sw"><span class="sw-t">Dienstplan</span><span class="sw-b"></span></span>
           <span class="sw"><span class="sw-t">Zeiterfassung</span><span class="sw-b"></span></span>
           <span class="sw"><span class="sw-t">PubQuiz</span><span class="sw-b h-an"></span></span>
           <span class="sw"><span class="sw-t">Reservierungen</span><span class="sw-b"></span></span>
         </div></div>`,
-      `Eine Karte je Person. Rechts oben steht, ob die Verfügbarkeit für den gezeigten Monat bestätigt ist.`)}
-    <p>Die Schalter stellt nur der Admin um. Die oberen fünf sind <b>Rollen</b> und lassen sich frei kombinieren:</p>
+      `Eine Karte je Person. Blättere seitlich durch oder tipp oben auf einen Namen. Unter dem Namen steht, ob die Verfügbarkeit für den gezeigten Monat bestätigt ist.`)}
+    <p>Die Schalter stellt nur der Admin um. Die ersten fünf sind <b>Rollen</b> und lassen sich frei kombinieren:</p>
     <ul>
       <li><b>Mitarbeiter:</b> trägt Verfügbarkeiten ein, wird eingeplant und sieht die eigenen Zeiten.</li>
       <li><b>Dienstplan:</b> schreibt Dienstpläne, gibt sie frei und legt neue Leute an.</li>
@@ -3534,12 +3609,14 @@ function hilfeBuero(){
     <ul>
       <li><b>Aktiv:</b> aus nimmt jemanden ganz heraus. Die Person sieht dann nichts mehr vom Team und vom Plan; ihr Konto
         und ihre erfassten Zeiten bleiben erhalten. Wieder an, und alles ist wie vorher.</li>
+      <li><b>Person löschen:</b> nur für den Admin und endgültig. Zugang und Mailadresse sind dann weg, kommende Dienste
+        werden frei. Alte Dienste und Zeiten bleiben mit dem Namen stehen, weil Arbeitszeiten aufbewahrt werden müssen.</li>
       <li><b>Schichtleiter:</b> nur diese Leute lassen sich mit SL kennzeichnen.</li>
       <li><b>Minijob:</b> an = die Verdienstgrenze wird überwacht. Aus = du trägst die <b>Vertragsstunden</b> ein;
         die Planung achtet dann auf dieses Soll.</li>
     </ul>
     <p>Mit dem Stift änderst du einen Namen (den des Admin-Zugangs ändert nur der Admin selbst in den Einstellungen), mit <b>Wieder öffnen</b> gibst du jemandem die schon bestätigte
-      Verfügbarkeit zum Ändern zurück. Am Rechner ziehst du die Karten am Griff in die gewünschte Reihenfolge.</p>`)}
+      Verfügbarkeit zum Ändern zurück. Am Rechner ziehst du die Karten am Griff rechts oben in die gewünschte Reihenfolge.</p>`)}
 
   ${hTeil("hb-einst", ++nr + " · Einstellungen", `
     <p>Das <b>Zahnrad</b> oben rechts öffnet die Einstellungen. ${isAdmin() ? "Unten" : P || Z ? "Oben siehst du die Löhne und die Minijob-Grenze, unten" : "Dort"}
@@ -3606,7 +3683,7 @@ function viewHelp(){
 /* ============================================================
    Dialog und Druckvorschau
    ============================================================ */
-function ask(text, okLabel, cb){ pending = {text, okLabel, cb}; render(); }
+function ask(text, okLabel, cb, rot){ pending = {text, okLabel, cb, rot}; render(); }
 /* Reine Meldung: ein Knopf, nichts zu entscheiden. */
 function sag(text){ pending = {text, okLabel:"Verstanden", cb:null, nurOk:true}; render(); }
 
@@ -3615,8 +3692,8 @@ function viewDialog(){
   return `<div class="overlay"><div class="card dialog">
     <p>${esc(pending.text)}</p>
     <div class="row">
-      ${pending.nurOk ? "" : `<button class="btn" data-act="dlg-no">Abbrechen</button>`}
-      <button class="btn primary" data-act="dlg-yes">${esc(pending.okLabel)}</button>
+      ${pending.nurOk ? "" : `<button class="btn ${pending.rot ? "zuerst" : ""}" data-act="dlg-no">Abbrechen</button>`}
+      <button class="btn ${pending.rot ? "rot" : "primary"}" data-act="dlg-yes">${esc(pending.okLabel)}</button>
     </div>
   </div></div>`;
 }
@@ -4183,6 +4260,15 @@ async function teamClick(act, el){
       await write(aendere("profiles", {[feld]:p[feld]}).eq("id", p.id));
       return true;
     }
+    case "teamwer": ui.teamWer = el.dataset.emp; teamMarke(); teamZeigen(true); return true;
+    case "teamblatt": {
+      const rolle = document.querySelector(".tm-rolle"), blatt = rolle && rolle.querySelector(".pcard");
+      if(!blatt) return true;
+      const breit = blatt.offsetWidth + 12;
+      rolle.scrollBy({left: Number(el.dataset.dir) * breit * Math.max(1, Math.floor((rolle.clientWidth + 12) / breit)), behavior:"smooth"});
+      return true;
+    }
+    case "personweg": await personWeg(el.dataset.emp); return true;
     case "toggleactive": {
       const p = people.find(x => x.id === el.dataset.emp);
       if(!p) return true;
@@ -4332,9 +4418,9 @@ function spurenWeg(){
   markenWeg();
   document.querySelectorAll(".pcard.dragging").forEach(el => el.classList.remove("dragging"));
 }
-const untereHaelfte = (el, y) => {
+const rechteHaelfte = (el, x) => {
   const r = el.getBoundingClientRect();
-  return r.height > 0 && y > r.top + r.height / 2;
+  return r.width > 0 && x > r.left + r.width / 2;
 };
 /* Nur innerhalb derselben Gruppe darf abgelegt werden */
 function zielKarte(e){
@@ -4353,7 +4439,7 @@ function onDragOver(e){
   if(!karte) return;
   e.preventDefault();
   markenWeg();
-  karte.classList.add(untereHaelfte(karte, e.clientY) ? "dropafter" : "dropbefore");
+  karte.classList.add(rechteHaelfte(karte, e.clientX) ? "dropafter" : "dropbefore");
 }
 async function onDrop(e){
   if(await rvAblegen(e)) return;
@@ -4363,7 +4449,7 @@ async function onDrop(e){
   e.preventDefault();
   const von = dragData.empId;
   dragData = null;
-  await dropPerson(von, karte.dataset.emp, untereHaelfte(karte, e.clientY));
+  await dropPerson(von, karte.dataset.emp, rechteHaelfte(karte, e.clientX));
 }
 
 /* ============================================================
@@ -4579,6 +4665,8 @@ function render(){
   const app = document.getElementById("app");
   const monatAlt = app.querySelector(".pl-mxs");
   const monatRoll = monatAlt ? monatAlt.scrollLeft : 0;
+  const teamAlt = app.querySelector(".tm-rolle"), teamRoll = teamAlt ? teamAlt.scrollLeft : 0;
+  const namenAlt = app.querySelector(".tm-namen"), namenRoll = namenAlt ? namenAlt.scrollLeft : 0;
   rvVorher();
 
   if(ui.screen === "error"){
@@ -4636,6 +4724,14 @@ function render(){
      weich gescrollt, sonst wandert die Ansicht sichtbar. */
   const monatNeu = app.querySelector(".pl-mxs");
   if(monatNeu && monatRoll) monatNeu.scrollLeft = monatRoll;
+  /* Team: dasselbe Blatt bleibt im Bild, auch wenn es die Gruppe wechselt */
+  const teamNeu = app.querySelector(".tm-rolle");
+  if(teamNeu){
+    teamNeu.scrollLeft = teamRoll;
+    app.querySelector(".tm-namen").scrollLeft = namenRoll;
+    teamZeigen(false); teamMarke(); teamGerollt();
+    teamNeu.addEventListener("scroll", teamGerollt, {passive:true});
+  }
   if(ui.jumpTo){
     const tag = document.getElementById("pl-tag-" + ui.jumpTo);
     ui.jumpTo = null;
@@ -4655,7 +4751,7 @@ function render(){
 
   /* Ein Dialog bekommt den Fokus auf seinen Hauptknopf: am Rechner
      bestätigt dann die Eingabetaste, und Escape bricht ab. */
-  const dialogKnopf = app.querySelector(".dialog .btn.primary");
+  const dialogKnopf = app.querySelector(".dialog .btn.primary, .dialog .btn.zuerst");
   if(dialogKnopf) dialogKnopf.focus({preventScroll:true});
 }
 
@@ -4742,13 +4838,15 @@ async function boot(){
   await einsteigen();
 }
 
+function zugangAus(){
+  ui.bootMsg = "Dein Zugang ist deaktiviert. Wenn das ein Versehen ist, melde dich bei der Betriebsleitung.";
+  ui.screen = "inaktiv"; render();
+}
+
 /* Der Weg in die App, sobald feststeht, wer angemeldet ist: erst die
    Nutzungsvereinbarung, falls sie noch offen ist, dann die Daten. */
 async function einsteigen(){
-  if(me.active === false){
-    ui.bootMsg = "Dein Zugang ist deaktiviert. Wenn das ein Versehen ist, melde dich bei der Betriebsleitung.";
-    ui.screen = "inaktiv"; render(); return;
-  }
+  if(me.active === false){ zugangAus(); return; }
   if(await vbOffen()){
     ui.formError = "";
     ui.screen = "terms"; render(); return;

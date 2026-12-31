@@ -65,6 +65,7 @@ button{cursor:pointer}
 .btn.ghost{background:transparent; border-color:transparent; color:var(--ink-2); padding:7px 9px}
 .btn.ghost:hover{background:var(--surface-2); color:var(--ink)}
 .btn.danger{color:var(--no); border-color:var(--no-line); background:transparent}
+.btn.rot{background:var(--no); border-color:var(--no); color:var(--no-ink)}
 .btn.sm{padding:5px 10px; font-size:13px}
 .btn:disabled{opacity:.45; cursor:not-allowed}
 
@@ -417,44 +418,62 @@ input[type="time"]::-webkit-calendar-picker-indicator{display:none}
 .swnum input:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
 .swnum .e{font-size:13px; font-weight:500; color:var(--ink-3); flex:none}
 
-/* Eine Karte je Person */
-.pcard{border:1px solid var(--line); border-radius:var(--r); padding:11px 13px; margin-bottom:9px}
-.pcard.off{opacity:.55}
-.pcard .ph{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px}
-.pcard .ph .n{font-weight:700; font-size:16px}
-/* Zustand und Knopf bleiben rechts, auch wenn die Zeile umbricht */
-.pcard .ph .stat, .pcard .ph .ropen{margin-left:auto}
-
-/* Gruppenkopf in der Teamliste */
-.grp{font-size:11px; font-weight:800; letter-spacing:.09em; text-transform:uppercase;
-  color:var(--ink-3); margin:10px 0 7px; display:flex; align-items:center; gap:9px}
-.pcard + .grp{margin-top:18px}
-.grp::after{content:""; height:1px; flex:1; background:var(--line)}
+/* Team: die Namen zum Springen, darunter ein Blatt je Person */
+.tm-namen{display:flex; flex-wrap:wrap; gap:8px 22px; margin:0 0 14px}
+.tm-grp{display:flex; flex-wrap:wrap; align-items:center; gap:6px}
+.tm-grp > span{font-size:12px; font-weight:600; color:var(--ink-2); margin-right:2px; white-space:nowrap}
+.tm-grp .chip{white-space:nowrap}
+.tm-grp .chip.aus:not(.sel){color:var(--ink-3); border-style:dashed}
+.tm-blatt{display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px}
+.tm-pf{width:38px; height:64px; padding:0; font-size:22px; line-height:1}
+.tm-rolle{display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x proximity; padding:2px 0 12px;
+  overscroll-behavior-x:contain; scrollbar-width:thin}
+.pcard{border:1px solid var(--line); border-radius:12px; padding:16px 16px 14px; background:var(--surface);
+  flex:0 0 calc((100% - 36px) / 4); min-width:0; scroll-snap-align:start; display:flex; flex-direction:column}
+.pcard.sel{border-color:var(--accent)}
+.pcard .ph{display:flex; align-items:flex-start; gap:6px}
+.pcard .ph h3{font-size:18px; overflow-wrap:anywhere}
+.pcard .ph p{margin:3px 0 0; font-size:13px; color:var(--ink-2)}
+.pcard.off .ph h3, .pcard.off .pswitches .sw-t{color:var(--ink-3)}
+.pcard h4{margin:16px 0 2px; font-size:13px; font-weight:700; color:var(--ink-2)}
+.pc-monat{display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:34px; margin-top:10px;
+  font-size:14px; color:var(--ink-2)}
+.pc-monat b{color:var(--ink); font-weight:600}
+.pc-monat b.ja{color:var(--ok)}
+.pc-fuss{margin-top:auto; padding-top:14px; display:grid; gap:10px; justify-items:start}
+.pc-fuss .pv{margin:0}
+.pcard .swnum{gap:8px}
+.pcard .swnum .t{flex:1}
+.pcard .swnum input{width:66px; padding:6px 8px}
+.pswitches .sw, .pswitches .swnum{padding:6px 0; min-height:38px}
 
 /* Reihenfolge ändern: am Griff ziehen */
-.grip{flex:none; cursor:grab; color:var(--ink-3); font-size:15px; line-height:1;
-  padding:4px 3px; margin-left:-3px; user-select:none}
+.grip{flex:none; cursor:grab; color:var(--ink-3); font-size:16px; line-height:1; padding:4px 3px; user-select:none}
 .grip:active{cursor:grabbing}
 .grip:hover{color:var(--ink-2)}
 /* Am Touchgerät gibt es kein Ziehen — dort sortiert allein die Gruppierung */
 @media (hover:none){ .grip{display:none} }
 .pcard.dragging{opacity:.4}
-.pcard.dropbefore{box-shadow:inset 0 3px 0 0 var(--accent)}
-.pcard.dropafter{box-shadow:inset 0 -3px 0 0 var(--accent)}
-/* Die Schalter einer Person stehen nebeneinander, so viele wie passen:
-   zwei am Handy, fünf am Rechner. Eine Karte ist dann zwei, drei Zeilen
-   hoch statt sieben. */
-.pswitches{display:grid; grid-template-columns:repeat(auto-fill,minmax(136px,1fr)); column-gap:22px; margin-top:4px}
-.pswitches .sw, .pswitches .swnum{border-top:none}
-.pswitches .swnum{grid-column:span 2}
-/* Am Handy steht der fünfte Schalter allein und bekommt die ganze Zeile */
-@media (max-width:560px){ .pswitches.rollen > :last-child{grid-column:1 / -1} }
-.pr-kopf{margin:12px 0 -2px; font-size:12px; font-weight:700; color:var(--ink-2)}
+.pcard.dropbefore{box-shadow:inset 3px 0 0 0 var(--accent)}
+.pcard.dropafter{box-shadow:inset -3px 0 0 0 var(--accent)}
+.hilfe .pcard{max-width:290px}
+@media (max-width:1100px){ .pcard{flex-basis:calc((100% - 24px) / 3)} }
+@media (max-width:880px){ .pcard{flex-basis:calc((100% - 12px) / 2)} }
+/* Am Handy steht ein Blatt in der Mitte, die Nachbarn schauen am Rand hervor */
+@media (max-width:760px){
+  .tm-namen{flex-wrap:nowrap; overflow-x:auto; margin:0 -14px 12px; padding:0 14px; scrollbar-width:none}
+  .tm-grp{flex-wrap:nowrap; flex:none}
+  .tm-blatt{display:block; margin:0 -14px}
+  .tm-pf{display:none}
+  .tm-rolle{scroll-snap-type:x mandatory; padding:2px 8% 8px; gap:10px; scrollbar-width:none}
+  .pcard{flex-basis:100%; scroll-snap-align:center}
+  .pswitches .sw, .pswitches .swnum{min-height:44px}
+}
 .pr-text{margin:8px 0 0; font-size:13px; color:var(--ink-2)}
 .pr-text b{color:var(--ink); font-weight:600}
 .wertz{display:flex; justify-content:space-between; gap:14px; padding:10px 0; border-top:1px solid var(--line); font-size:14px}
-.renameform{display:flex; align-items:center; gap:6px; flex:1; min-width:0}
-.renameform input{flex:1; min-width:0; padding:6px 9px; font-size:15px; font-weight:600;
+.renameform{display:grid; gap:8px; flex:1; min-width:0}
+.renameform input{width:100%; min-width:0; padding:6px 9px; font-size:15px; font-weight:600;
   border:1px solid var(--accent); border-radius:8px; background:var(--surface); color:var(--ink)}
 .renameform input:focus{outline:none; box-shadow:0 0 0 3px var(--accent-soft)}
 
@@ -801,7 +820,6 @@ button.ze-h:disabled{cursor:not-allowed}
   .pl-wer{flex:0 1 300px}
   .pl-leute{grid-template-columns:repeat(auto-fill, minmax(215px, 1fr))}
 
-  .pswitches{grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); column-gap:30px}
   /* Zeiterfassung: dichtere Zeilen, und Platz für Trennstriche zwischen
      den drei Feldern der Tageszeile. */
   .za-row{min-height:54px}
