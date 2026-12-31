@@ -1055,3 +1055,10 @@ a.btn{text-decoration:none}
 .rv-dlg{max-width:460px} .rv-dlg h2{font-size:18px; margin-bottom:12px} .rv-dlg form p{margin:0} .rv-dlg .nb{margin-top:6px!important; font-size:12px}
 .rv-dlg .row{flex-wrap:wrap} .rv-dlg textarea.field{display:block; resize:vertical} .rv-dlg>.row{margin-top:14px} .rv-dlg a.btn{text-decoration:none}
 .rv-stapel{display:grid; gap:8px} .rv-stapel .btn{min-height:44px; white-space:normal}
+.rv-tage button:disabled{opacity:.6; cursor:default}
+/* Quiz-Termine */
+.rv-termine{margin-top:12px; max-height:46vh; overflow:auto; border:1px solid var(--line); border-radius:12px}
+.rv-termine button{display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%; min-height:52px; padding:8px 14px;
+  border:0; border-bottom:1px solid var(--line); background:none; text-align:left; font-size:15px}
+.rv-termine button:last-child{border-bottom:0} .rv-termine small{display:block; font-size:13px; color:var(--ink-2)}
+.rv-termine .rv-leer{border:0} .rv-dlg p a{color:var(--accent)} .rv-dlg p{overflow-wrap:anywhere}
