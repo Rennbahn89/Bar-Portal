@@ -83,7 +83,8 @@ alt();addEventListener('hashchange',alt)}
 <style>
 [data-page=home].on{margin-block:auto}.start{align-items:center}.start h1 img{width:min(420px,100%);translate:-8.25% 0;animation:an 2.6s linear 1}@keyframes an{0%,6%,10%,20%,27%,31%,64%,66%{opacity:.16}7%,9%,21%,26%,32%,44%,50%,63%,67%,78%,84%,100%{opacity:1}47%{opacity:.4}81%{opacity:.55}}html:has([data-page=home].on) .top{position:relative;background:none;border-color:transparent}html:has([data-page=home].on) .top .logo{visibility:hidden}
 .start .claim{margin-top:6px;position:relative;top:-12px}.start .res{display:inline-flex;align-items:center;min-height:44px;margin-top:20px;color:var(--orange);text-decoration:none}.start .res:hover{color:var(--amber)}.start .zeilen>div{padding-block:18px;align-items:center}.start .zeilen dd{white-space:nowrap}
-@media(max-width:800px){[data-page=home].on{flex:1;display:flex;margin-block:0;min-height:calc(max(100svh - 68px,448px) + var(--e));padding-block:32px calc(var(--d) + 2px + var(--e))}.start{display:flex;flex-direction:column;align-items:stretch;gap:0}.start>div{display:contents}.start h1{position:relative;top:calc(var(--v) - 74px)}.start .claim{top:calc(var(--v) - 86px)}.start .zeilen{position:absolute;left:var(--rand);right:var(--rand);top:calc(max(50svh - 108px,176px) + var(--v))}.start .zeilen>div{gap:8px}.start .zeilen>div:last-child{border:0}.start .res{order:1;align-self:flex-start;margin-top:auto}}
+@media(min-width:801px){.start .zeilen br{display:none}}
+@media(max-width:800px){[data-page=home].on{flex:1;display:flex;margin-block:0;min-height:calc(max(100svh - 68px,448px) + var(--e));padding-block:32px calc(var(--d) + 2px + var(--e))}.start{display:flex;flex-direction:column;align-items:stretch;gap:0}.start>div{display:contents}.start h1{position:relative;top:calc(var(--v) - 74px)}.start .claim{top:calc(var(--v) - 86px)}.start .zeilen{margin-block:auto;position:relative;top:calc((var(--v) - 84px)/2)}.start .zeilen>div{gap:8px}.start .zeilen>div:last-child{border:0}.start .res{order:1;align-self:flex-start;margin-top:0}}
 </style>
 <style>
 .preis{white-space:nowrap;font-size:min(17px,3.7vw)}.liste{columns:2;column-gap:clamp(36px,7vw,88px)}.kat{break-inside:avoid;padding-bottom:40px}
@@ -233,9 +234,19 @@ const quizZeigen=liste=>{
 };
 
 // Reservierung: Hinweise zu Wochentag und Anzahlung
-const rd=$('#r-datum'),ra=$('#r-anzahl');if(rd)rd.min=zuGerade()&&heute<AUFTAG?AUFTAG:heute;
+const rd=$('#r-datum'),ra=$('#r-anzahl'),rz=$('#r-zeit');if(rd)rd.min=zuGerade()&&heute<AUFTAG?AUFTAG:heute;
+// Freitag und Samstag oeffnen wir um 18 Uhr, sonst um 19 Uhr. Am Tag der Wiedereroeffnung geht es um 19 Uhr los.
+const FRUEH=['18:00','18:30'];
+const zeiten=()=>{
+  const ab18=!!rd.value&&rd.value!==AUFTAG&&[5,6].includes(new Date(rd.value+'T12:00').getDay()),da=rz.options[0].value===FRUEH[0];
+  if(ab18===da)return;
+  const war=rz.value;
+  if(ab18)rz.prepend(...FRUEH.map(z=>el('option',{textContent:z})));else FRUEH.forEach(()=>rz.remove(0));
+  rz.value=FRUEH.includes(war)?'19:00':war;
+};
 const pruefe=()=>{
   if(!rd)return;
+  zeiten();
   const n=+ra.value||0,t=[];
   const pausiert=rd.value&&rd.value<AUFTAG&&zuGerade();
   if(pausiert)t.push('Bis zum 15. Januar haben wir geschlossen. Ab Samstag, 16. Januar, sind wir wieder für euch da.');
