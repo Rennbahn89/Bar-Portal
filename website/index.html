@@ -352,9 +352,33 @@ main{flex:1;display:flex;flex-direction:column}
   <a href="#kontakt">Kontakt</a><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a><a href="https://team.bar-rennbahn.de/">Team</a>
   <p>Copyright 2027 by Dominik Henrich</p>
 </div></footer>
+<!-- ======================= BETRIEBSPAUSE bis 16. Januar 2027, 19 Uhr (danach erscheint nichts mehr) ======================= -->
+<style>
+html:has(#pause[open]){overflow:hidden}
+#pause{width:min(480px,100vw - 32px);max-height:calc(100dvh - 32px);margin:auto;padding:clamp(28px,7vw,44px) clamp(20px,6vw,40px) clamp(26px,6vw,38px);overflow:auto;border:1px solid var(--schiefer);border-radius:22px;background:radial-gradient(420px 260px at 50% 58%,rgba(61,30,12,.8),transparent 75%) var(--flaeche);color:var(--sand);text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.6)}
+#pause::backdrop{background:rgba(4,8,22,.82)}
+#pause h2{font-size:clamp(25px,7vw,34px);padding-inline:18px}#pause h2:focus{outline:0}
+#pause p{margin-top:12px;font-size:18px;text-wrap:balance}
+#pause .uhr{display:grid;grid-template-columns:repeat(4,1fr);margin:clamp(26px,6vw,34px) 0 clamp(28px,6vw,36px)}
+#pause .uhr b{display:flex;justify-content:center;font-weight:400;font-size:clamp(40px,12vw,58px);line-height:1;color:#FFC933;text-shadow:0 0 .05em #FF7508,0 0 .16em #FF3A00,0 0 .5em rgba(255,48,0,.75)}
+#pause .uhr b i{width:.62em;font-style:normal}
+#pause .uhr span{display:block;margin-top:12px;font-size:15px;color:var(--sand2)}
+#pause .zu{position:absolute;top:8px;right:8px;width:44px;height:44px;padding:13px;border:0;background:none;color:var(--sand2);cursor:pointer}#pause .zu:hover{color:var(--amber)}#pause .zu svg{display:block}
+@media(max-width:360px){#pause{padding-top:40px}#pause .uhr span{font-size:13px}}
+</style>
+<dialog id="pause" aria-labelledby="pause-t" aria-describedby="pause-p">
+  <h2 id="pause-t" tabindex="-1" autofocus>Wir haben geschlossen</h2>
+  <p id="pause-p">Ab Samstag, 16. Januar, haben wir wieder geöffnet. Um 19 Uhr geht’s los!</p>
+  <div class="uhr" role="timer" aria-label="Countdown bis zur Öffnung"></div>
+  <button class="btn" type="button" data-zu>Zur Website</button>
+  <button class="zu" type="button" data-zu aria-label="Schließen"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l14 14M16 2L2 16"/></svg></button>
+</dialog>
+
 <script>
 {
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+// Betriebspause: Oeffnung am 16.01.2027 um 19 Uhr Muenchner Zeit. Danach ist alles hierzu von selbst wirkungslos.
+const AUF=Date.parse('2027-01-16T19:00:00+01:00'),AUFTAG='2027-01-16',zuGerade=()=>Date.now()<AUF;
 const d0=new Date(),heute=[d0.getFullYear(),String(d0.getMonth()+1).padStart(2,'0'),String(d0.getDate()).padStart(2,'0')].join('-');
 
 // Seitenwechsel ueber den Hash (#drinks, #pubquiz ...)
@@ -375,6 +399,23 @@ auf.addEventListener('click',()=>menue(!kopf.classList.contains('offen')));
 $$('.top nav a').forEach(a=>a.addEventListener('click',()=>menue(false)));
 addEventListener('click',e=>{if(!e.target.closest('.auf,#nav'))menue(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape')menue(false)});
+
+// Pop-up mit Countdown: einmal je Besuch, nicht ueber dem Absage-Link aus der Mail
+const pause=$('#pause'),uhr=$('.uhr',pause);let takt=0;
+const ticken=()=>{
+  const s=Math.max(0,Math.ceil((AUF-Date.now())/1000));
+  if(!s){pause.close();return}
+  const w=[[s/86400,'Tag','Tage'],[s/3600%24,'Stunde','Stunden'],[s/60%60,'Minute','Minuten'],[s%60,'Sekunde','Sekunden']];
+  uhr.replaceChildren(...w.map(([n,eins,viele],i)=>{const d=document.createElement('div'),b=document.createElement('b'),t=document.createElement('span');n=Math.floor(n);
+    b.append(...String(n).padStart(i?2:1,'0').split('').map(z=>Object.assign(document.createElement('i'),{textContent:z})));t.textContent=n===1?eins:viele;d.append(b,t);return d}));
+};
+const pauseZeigen=()=>{
+  let gesehen=false;try{gesehen=sessionStorage.getItem('pause')==='zu'}catch(e){}
+  if(gesehen||pause.open||!zuGerade()||!pause.showModal||location.hash.startsWith('#absagen'))return;
+  ticken();pause.showModal();takt=setInterval(ticken,1000);
+};
+pause.addEventListener('close',()=>{clearInterval(takt);try{sessionStorage.setItem('pause','zu')}catch(e){}});
+pause.addEventListener('click',e=>{const r=pause.getBoundingClientRect(),daneben=e.target===pause&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom);if(daneben||e.target.closest('[data-zu]'))pause.close()});
 
 // PubQuiz: vergangene Termine streichen, Auswahl ins Formular uebernehmen
 // Beim Laden stehen die zuletzt bekannten Termine da, danach die aus dem Portal.
@@ -406,12 +447,14 @@ const quizZeigen=liste=>{
 qd.addEventListener('change',markiere);markiere();
 
 // Reservierung: Hinweise zu Wochentag und Anzahlung
-const rd=$('#r-datum'),ra=$('#r-anzahl');rd.min=heute;
+const rd=$('#r-datum'),ra=$('#r-anzahl');rd.min=zuGerade()&&heute<AUFTAG?AUFTAG:heute;
 const pruefe=()=>{
   const n=+ra.value||0,t=[];
+  const pausiert=rd.value&&rd.value<AUFTAG&&zuGerade();
+  if(pausiert)t.push('Bis zum 15. Januar haben wir geschlossen. Ab Samstag, 16. Januar, sind wir wieder für euch da.');
   if(quizTage.includes(rd.value))t.push('An diesem Abend ist PubQuiz, da gibt es keine Reservierungen. Meldet euer Team gerne auf der Seite PubQuiz an.');
   if(gesperrt.includes(rd.value))t.push('An diesem Abend können wir leider keine Reservierungen mehr annehmen.');
-  if(rd.value===heute&&new Date().getHours()>=15)t.push('Für heute nehmen wir online nichts mehr an. Kommt gerne einfach vorbei.');
+  if(!pausiert&&rd.value===heute&&new Date().getHours()>=15)t.push('Für heute nehmen wir online nichts mehr an. Kommt gerne einfach vorbei.');
   if(n>=15)t.push('Anzahlung ab 15 Personen: '+n+' × 10 € = '+(n*10).toLocaleString('de-DE')+' € per PayPal.');
   $('#r-hin').textContent=t.join(' ');
 };
@@ -472,7 +515,7 @@ const absagen=async ja=>{
 abJa.addEventListener('click',()=>absagen(true));
 addEventListener('hashchange',absagen);
 addEventListener('hashchange',()=>$$('.form.fertig').forEach(f=>{f.classList.remove('fertig');$('.ok',f).textContent=''}));
-zeige();sperren();absagen();
+zeige();sperren();absagen();pauseZeigen();
 }
 </script>
 </body>
