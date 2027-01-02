@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Datenschutz – Bar Rennbahn Schwabing</title>
+<meta name="description" content="Datenschutzerklärung der Website bar-rennbahn.de.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Datenschutz – Bar Rennbahn Schwabing">
+<meta property="og:description" content="Datenschutzerklärung der Website bar-rennbahn.de.">
+<meta property="og:image" content="https://bar-rennbahn.de/vorschau.png">
+<meta property="og:url" content="https://bar-rennbahn.de/datenschutz">
+<link rel="canonical" href="https://bar-rennbahn.de/datenschutz">
+<link rel="icon" href="/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#070E26">
+<style>
+@font-face{font-family:"Tilt Neon";src:url(/fonts/tilt-neon.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Playfair Display";font-style:italic;src:url(/fonts/playfair-italic.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Rennbahn Ziffern";src:url(/fonts/ziffern.woff2) format("woff2");font-display:swap;unicode-range:U+30-39}
+:root{color-scheme:dark;--grund:#070E26;--flaeche:#0F183A;--glut:#3D1E0C;--orange:#FF7508;--amber:#FFB35C;--rot:#FF3B4E;--creme:#F3E9DC;--sand:#E4DACD;--sand2:#CFC6BA;--schiefer:#313E73;--rand:max(5vw,20px)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--grund);scroll-padding-top:90px}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:radial-gradient(900px 620px at 100% 0,rgba(61,30,12,.75),transparent 70%) no-repeat var(--grund);color:var(--sand);font:17px/1.55 "Tilt Neon",Arial,sans-serif;font-synthesis:none;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}ul{list-style:none}img{max-width:100%;height:auto;display:block}
+h1,h2,h3{font-weight:400;color:var(--creme);line-height:1.12;text-wrap:balance}
+h1{font-size:clamp(34px,4.6vw,48px)}h1:focus{outline:0}h2{font-size:26px}h3{font-size:20px}
+a{color:var(--creme);text-decoration:none}a:hover{color:var(--amber)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:4px;border-radius:6px}
+.wrap{width:100%;max-width:calc(1040px + 2*var(--rand));margin-inline:auto;padding-inline:var(--rand)}
+.claim{font-family:"Playfair Display",Georgia,serif;font-style:italic;color:var(--creme);font-size:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:10px 26px;border:1px solid var(--orange);border-radius:999px;background:none;color:var(--orange);font:inherit;text-decoration:none;cursor:pointer}.btn:hover{border-color:var(--amber);color:var(--amber)}
+.zeilen>div{display:flex;justify-content:space-between;gap:6px 24px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--schiefer)}
+.zeilen dt{color:var(--amber);flex:none}.zeilen dd{color:var(--creme);text-align:right;overflow-wrap:anywhere}
+.punkte li{position:relative;padding-left:24px;margin-top:12px}.punkte li::before{content:"";position:absolute;left:2px;top:.58em;width:8px;height:8px;border-radius:50%;background:var(--orange)}
+main{flex:1;display:flex;flex-direction:column}
+.page{padding-block:clamp(36px,6vw,72px) clamp(56px,7vw,96px)}
+.kopfteil{margin-bottom:clamp(28px,4vw,44px)}.kopfteil p{max-width:62ch;margin-top:14px}
+.zwei{display:grid;grid-template-columns:1fr 1.15fr;gap:40px clamp(36px,7vw,88px);align-items:start}
+@media(max-width:800px){.zwei{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>
+document.documentElement.classList.add('js');
+// Alte Links wie /#pubquiz und die Absage-Links aus unseren Mails auf die eigene Adresse der Seite fuehren
+{const alt=()=>{const m=location.hash.match(/^#(home|drinks|pubquiz|reservierung|kontakt|impressum|datenschutz|absagen.*)$/);if(!m)return;
+  const ab=m[1].startsWith('absagen'),ziel=ab?'/absagen':m[1]==='home'?'/':'/'+m[1];if(location.pathname!==ziel||!ab)location.replace(ziel+(ab?location.hash:''))};
+alt();addEventListener('hashchange',alt)}
+</script>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:rgba(7,14,38,.95);border-bottom:1px solid var(--schiefer)}
+.top .wrap{display:flex;align-items:center;min-height:68px;gap:24px}
+.top .logo{margin-left:-9px;flex:none}.top .logo img{width:132px}
+.top nav{margin-left:auto;display:flex;gap:clamp(18px,3vw,34px)}
+.top nav a{display:flex;align-items:center;min-height:44px;color:var(--sand);text-decoration:none;white-space:nowrap}.top nav a:hover,.top nav a[aria-current]{color:var(--amber)}
+.auf{display:none;margin-left:auto;width:48px;height:48px;margin-right:-11px;padding:0 11px;background:none;border:0;cursor:pointer}.auf i{display:block;height:2px;margin:5px 0;border-radius:2px;background:var(--creme);transition:transform .2s,opacity .2s}
+.offen .auf i:nth-child(1){transform:translateY(7px) rotate(45deg)}.offen .auf i:nth-child(2){opacity:0}.offen .auf i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+/* --d: Abstand der Neonroehre im Logo zum oberen Rand, gilt unten auch fuer Menueknopf und "Jetzt reservieren" */
+@media(max-width:800px){:root{--d:calc(27px + 0.08*min(420px,100vw - 2*var(--rand)))}}
+@media(max-width:700px){
+ .auf{display:block;position:fixed;right:var(--rand);bottom:var(--d);width:46px;height:46px;margin:0;padding:0 13px;border:1px solid var(--schiefer);border-radius:50%;background:var(--flaeche);box-shadow:0 6px 22px rgba(0,0,0,.45)}
+ .top nav{display:none;position:fixed;right:var(--rand);bottom:calc(var(--d) + 58px);width:220px;flex-direction:column;gap:0;padding:8px 22px;border:1px solid var(--schiefer);border-radius:18px;background:var(--flaeche);box-shadow:0 10px 34px rgba(0,0,0,.5)}
+ .top.offen nav{display:flex}.top nav a{min-height:52px}.top nav a+a{border-top:1px solid var(--schiefer)}
+}
+</style>
+<header class="top" id="top"><div class="wrap">
+  <a class="logo" href="/"><img src="/img/logo-klein.webp" width="560" height="157" alt="Rennbahn Schwabing, zur Startseite"></a>
+  <button class="auf" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menü"><i></i><i></i><i></i></button>
+  <nav id="nav" aria-label="Hauptmenü"><a href="/">Home</a><a href="/drinks">Drinks</a><a href="/pubquiz">PubQuiz</a><a href="/reservierung">Reservierung</a></nav>
+</div></header>
+
+<main>
+<style>
+[data-page=home].on{margin-block:auto}.start{align-items:center}.start h1 img{width:min(420px,100%);translate:-8.25% 0;animation:an 2.6s linear 1}@keyframes an{0%,6%,10%,20%,27%,31%,64%,66%{opacity:.16}7%,9%,21%,26%,32%,44%,50%,63%,67%,78%,84%,100%{opacity:1}47%{opacity:.4}81%{opacity:.55}}html:has([data-page=home].on) .top{position:relative;background:none;border-color:transparent}html:has([data-page=home].on) .top .logo{visibility:hidden}
+.start .claim{margin-top:6px;position:relative;top:-12px}.start .res{display:inline-flex;align-items:center;min-height:44px;margin-top:20px;color:var(--orange);text-decoration:none}.start .res:hover{color:var(--amber)}.start .zeilen>div{padding-block:18px;align-items:center}.start .zeilen dd{white-space:nowrap}
+@media(max-width:800px){[data-page=home].on{flex:1;display:flex;margin-block:0;min-height:max(100svh - 68px,448px);padding-block:32px calc(var(--d) + 2px)}.start{display:flex;flex-direction:column;align-items:stretch;gap:0}.start>div{display:contents}.start h1{position:relative;top:-74px}.start .claim{top:-86px}.start .zeilen{position:absolute;left:var(--rand);right:var(--rand);top:max(50svh - 108px,176px)}.start .zeilen>div{gap:8px}.start .zeilen>div:last-child{border:0}.start .res{order:1;align-self:flex-start;margin-top:auto}}
+</style>
+<style>
+.preis{white-space:nowrap;font-size:min(17px,3.7vw)}.liste{columns:2;column-gap:clamp(36px,7vw,88px)}.kat{break-inside:avoid;padding-bottom:40px}
+.kat h2{padding-bottom:10px;margin-bottom:8px;border-bottom:1px solid var(--schiefer)}
+.kat li{display:grid;grid-template-columns:1fr 54px 78px;gap:10px;align-items:baseline;padding:7px 0}
+.kat .n{color:var(--creme);line-height:1.35}.kat small{display:block;font-size:15px;color:var(--sand2)}.kat .v{text-align:right;font-size:15px;color:var(--sand2);white-space:nowrap}.kat .p{text-align:right;color:var(--amber);white-space:nowrap}
+@media(max-width:800px){.liste{columns:1}}
+</style>
+<style>
+.form{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:clamp(20px,3.4vw,34px);border-radius:16px;background:var(--flaeche)}
+.form>*{grid-column:1/-1}.form>.h{grid-column:span 1}
+.form label{display:block;color:var(--creme);margin-bottom:6px}.form label i,.pflicht i{color:var(--rot);font-style:normal}
+.form input,.form select,.form textarea{width:100%;min-height:48px;padding:10px 14px;border:1px solid #6272A8;border-radius:10px;background:var(--grund);color:var(--creme);font:inherit;color-scheme:dark}
+.form textarea{min-height:92px;resize:vertical;display:block}.form ::placeholder{color:#8f96ad}.form :user-invalid{border-color:var(--rot)}
+.form .hin{color:var(--amber)}.form .hin:empty,.ok:empty{display:none}.form .btn{justify-self:start}.pflicht{font-size:15px;color:var(--sand2)}.form .leer{position:absolute;left:-9999px}.ok.nein{color:#FF9A8F}.form.fertig>*:not(h2):not(.ok){display:none}.ok{color:var(--amber);overflow-wrap:anywhere}
+@media(max-width:520px){.form>.h{grid-column:1/-1}.form .btn{justify-self:stretch}}
+#q-datum{font-family:"Rennbahn Ziffern","Tilt Neon",Arial,sans-serif}
+.quiz>div>*+h2{margin-top:36px}.quiz h2+p,.quiz h2+dl{margin-top:8px}.quiz .bes{margin-top:18px}.quiz .bes+p{margin-top:4px}
+.termine>div{display:block;padding:14px 0 8px}.termine dd{display:flex;gap:6px;margin:2px 0 0 -10px}
+.tag{min-width:44px;min-height:44px;padding:0 6px;border:0;border-radius:10px;background:none;color:var(--creme);font:inherit;cursor:pointer}.tag:hover{color:var(--amber)}.tag[aria-pressed=true]{color:var(--amber)}.tag:disabled{color:#8f96ad;text-decoration:line-through;cursor:default}
+</style>
+<style>.res-text>p{margin-top:16px;max-width:52ch}.res-text h1+p{font-size:20px;line-height:1.45;color:var(--creme)}.res-text h1+p+p{margin-top:32px}.res-text h2{margin-top:34px;font-size:22px}.res-text h2+p{margin-top:8px}.res-text .freu{margin-top:28px;font-size:24px;color:var(--amber)}.res-text a{overflow-wrap:anywhere}</style>
+<style>#ab-ja[hidden]{display:none}</style>
+<style>.kon{max-width:640px}.kon>div{flex-wrap:wrap}@media(max-width:700px){.kon>div{display:block}.kon dd{text-align:left;margin-top:4px}}</style>
+<style>
+.recht .wrap{padding-bottom:90px}
+.recht .sp{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(28px,6vw,90px)}.recht .sp>div{padding:24px 0;border-top:1px solid var(--schiefer)}
+.recht .sp h2,.recht .fl h2{font-size:22px;margin-bottom:10px}.recht .sp p+p{margin-top:12px}.recht .sp a,.recht .fl a{overflow-wrap:anywhere}
+.recht .fl{max-width:72ch}.recht .fl h2{font-size:clamp(23px,3vw,32px);margin:44px 0 14px}.recht .fl p+p{margin-top:16px}
+@media(max-width:700px){.recht .sp{grid-template-columns:1fr}}
+</style>
+<section class="page on recht" data-page="datenschutz" data-titel="Datenschutz">
+<div class="wrap">
+  <div class="kopfteil"><h1 tabindex="-1">Datenschutz&shy;erklärung</h1><p>Hier steht, welche Daten wir verarbeiten, wenn du unsere Website besuchst, reservierst oder dein Team zum PubQuiz anmeldest.</p></div>
+  <div class="fl">
+    <h2 style="margin-top:0">Verantwortlicher</h2>
+    <p>Rennbahn Schwabing GmbH<br>Feilitzschstraße 12, 80802 München<br>Vertreten durch die Geschäftsführer Dominik Henrich, Florian Siegl, Marvin Endres und Jonas Franz<br>E-Mail: <a href="mailto:info@bar-rennbahn.de">info@bar-rennbahn.de</a></p>
+    <h2>Hosting und Server-Protokolle</h2>
+    <p>Unsere Website läuft bei Cloudflare. Unser Ansprechpartner in Deutschland ist die Cloudflare Germany GmbH, Rosental 7, 80331 München. Cloudflare verarbeitet die Daten in unserem Auftrag (Art. 28 DSGVO). Beim Aufruf der Seiten werden technisch notwendige Daten verarbeitet, zum Beispiel IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, Browsertyp und Betriebssystem.</p>
+    <p>Das ist nötig, um die Website auszuliefern und sicher zu betreiben. Rechtsgrundlage ist unser berechtigtes Interesse daran (Art. 6 Abs. 1 lit. f DSGVO). Dabei können Daten an die Cloudflare, Inc. in die USA übermittelt werden. Grundlage dafür ist der Angemessenheitsbeschluss der EU-Kommission zum EU-US Data Privacy Framework.</p>
+    <h2>Cookies</h2>
+    <p>Wir setzen auf dieser Website keine Cookies zur Analyse oder für Werbung ein. Auch Schriften und Bilder liegen bei uns und werden nicht von anderen Anbietern geladen.</p>
+    <h2>Reservierung und Anmeldung zum PubQuiz</h2>
+    <p>Bei einer Reservierung verarbeiten wir Name, Personenzahl, Datum, Uhrzeit, E-Mail-Adresse, Telefonnummer und deine Nachricht. Bei einer Anmeldung zum PubQuiz sind es Termin, Teamname, Anzahl der Teammitglieder, E-Mail-Adresse und deine Angaben unter „Sonstiges“. Ohne die Pflichtangaben können wir deine Anfrage nicht bearbeiten.</p>
+    <p>Wir nutzen die Daten, um deine Anfrage zu beantworten, den Abend zu planen und dich bei Änderungen zu erreichen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO. Unser Team sieht im Dienst Name, Uhrzeit, Personenzahl und Tisch. Deine Kontaktdaten und deine Nachricht sehen nur die, die Reservierungen bearbeiten. 30 Tage nach dem Abend löschen wir die Angaben aus unserem Reservierungssystem automatisch.</p>
+    <p>Unser Reservierungssystem läuft bei Supabase (Supabase Pte. Ltd., Singapur), das die Daten in unserem Auftrag verarbeitet (Art. 28 DSGVO). Gespeichert werden sie in einem Rechenzentrum in Irland. Soweit dabei ein Zugriff aus Ländern außerhalb der EU möglich ist, gelten die Standardvertragsklauseln der EU-Kommission. Zum Schutz vor Massenanfragen speichern wir beim Absenden für höchstens zwei Tage einen verschlüsselten Prüfwert deiner IP-Adresse. Rechtsgrundlage dafür ist unser berechtigtes Interesse an einem funktionierenden Formular (Art. 6 Abs. 1 lit. f DSGVO).</p>
+    <p>Zu- und Absagen verschicken wir über unser Postfach bei Zoho Mail (Zoho Corporation B.V., Beneluxlaan 4B, 3527 HT Utrecht, Niederlande), ebenfalls in unserem Auftrag. Zoho erhält dabei deine E-Mail-Adresse und den Inhalt der Mail. Unser Konto liegt in den europäischen Rechenzentren von Zoho. Soweit ein Zugriff aus Ländern außerhalb der EU möglich ist, gelten die Standardvertragsklauseln der EU-Kommission.</p>
+    <p>Ab 15 Personen bitten wir um eine Anzahlung per PayPal. Dafür gelten zusätzlich die Datenschutzhinweise der PayPal (Europe) S.à r.l. et Cie, S.C.A., 22–24 Boulevard Royal, L-2449 Luxemburg. PayPal ist für diese Verarbeitung selbst verantwortlich. Rechtsgrundlage für die Zahlung ist Art. 6 Abs. 1 lit. b DSGVO.</p>
+    <h2>Kontakt per E-Mail</h2>
+    <p>Wenn du uns schreibst, verarbeiten wir deine E-Mail-Adresse und den Inhalt deiner Nachricht, um dir zu antworten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, wenn es um eine Reservierung geht, sonst unser berechtigtes Interesse an der Beantwortung (Art. 6 Abs. 1 lit. f DSGVO).</p>
+    <p>Unsere Postfächer liegen bei Zoho Mail (Zoho Corporation B.V., siehe oben). Dort geht auch einmal am Tag eine Übersicht der neuen Reservierungen und Anmeldungen zum PubQuiz ein, mit Name, Termin und Personenzahl.</p>
+    <h2>Links zu Google Maps, Instagram und Facebook</h2>
+    <p>Diese Dienste sind nur verlinkt, nicht eingebettet. Erst wenn du einen Link anklickst, erhält der jeweilige Anbieter Daten von dir. Dann gelten seine Datenschutzhinweise.</p>
+    <h2>Deine Rechte</h2>
+    <p>Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18) und Datenübertragbarkeit (Art. 20). Eine Einwilligung kannst du jederzeit für die Zukunft widerrufen. Schreib uns dafür einfach eine E-Mail.</p>
+    <h2>Widerspruchsrecht</h2>
+    <p>Wenn wir Daten aufgrund unseres berechtigten Interesses verarbeiten, kannst du dem jederzeit aus Gründen widersprechen, die sich aus deiner besonderen Situation ergeben (Art. 21 DSGVO).</p>
+    <h2>Beschwerde bei der Aufsichtsbehörde</h2>
+    <p>Du kannst dich bei einer Datenschutzaufsichtsbehörde beschweren. Für uns zuständig ist das Bayerische Landesamt für Datenschutzaufsicht, Promenade 18, 91522 Ansbach, <a href="https://www.lda.bayern.de" target="_blank" rel="noopener">www.lda.bayern.de</a>.</p>
+    <p style="margin-top:40px">Stand: Dezember 2026</p>
+  </div>
+</div>
+</section>
+
+</main>
+
+<!-- ======================= FOOTER ======================= -->
+<style>
+.page.recht .wrap{padding-bottom:0}.recht h1{hyphens:auto}
+.fuss{border-top:1px solid var(--schiefer);padding-block:18px 22px;font-size:15px}
+@media(max-width:700px){.fuss{padding-bottom:calc(var(--d) + 62px)}}.fuss .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:0 22px}.fuss a,.fuss button{display:flex;align-items:center;min-height:44px;padding:0;background:none;border:0;color:#7A84A5;font:inherit;text-decoration:none;cursor:pointer}.fuss a:hover,.fuss button:hover{color:var(--amber)}@media(max-width:430px){.fuss .wrap{gap:0 14px;font-size:min(15px,3.6vw)}}.fuss p{width:100%;font-size:13px;color:#7A84A5}
+</style>
+<footer class="fuss"><div class="wrap">
+  <a href="/kontakt">Kontakt</a><a href="/impressum">Impressum</a><a href="/datenschutz">Datenschutz</a><a href="https://team.bar-rennbahn.de/">Team</a>
+  <p>Copyright 2027 by Dominik Henrich</p>
+</div></footer>
+<!-- ======================= BETRIEBSPAUSE bis 16. Januar 2027, 19 Uhr (danach erscheint nichts mehr) ======================= -->
+<style>
+html:has(#pause[open]){overflow:hidden}
+#pause{width:min(480px,100vw - 32px);max-height:calc(100dvh - 32px);margin:auto;padding:clamp(28px,7vw,44px) clamp(20px,6vw,40px) clamp(26px,6vw,38px);overflow:auto;border:1px solid var(--schiefer);border-radius:22px;background:radial-gradient(420px 260px at 50% 58%,rgba(61,30,12,.8),transparent 75%) var(--flaeche);color:var(--sand);text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.6)}
+#pause::backdrop{background:rgba(4,8,22,.82)}
+#pause h2{font-size:clamp(25px,7vw,34px);padding-inline:18px}#pause h2:focus{outline:0}
+#pause p{margin-top:12px;font-size:18px;text-wrap:balance}
+#pause .uhr{display:grid;grid-template-columns:repeat(4,1fr);margin:clamp(26px,6vw,34px) 0 clamp(28px,6vw,36px)}
+#pause .uhr b{display:flex;justify-content:center;font-weight:400;font-size:clamp(40px,12vw,58px);line-height:1;color:#FFC933;text-shadow:0 0 .05em #FF7508,0 0 .16em #FF3A00,0 0 .5em rgba(255,48,0,.75)}
+#pause .uhr b i{width:.62em;font-style:normal}
+#pause .uhr span{display:block;margin-top:12px;font-size:15px;color:var(--sand2)}
+#pause .zu{position:absolute;top:8px;right:8px;width:44px;height:44px;padding:13px;border:0;background:none;color:var(--sand2);cursor:pointer}#pause .zu:hover{color:var(--amber)}#pause .zu svg{display:block}
+@media(max-width:360px){#pause{padding-top:40px}#pause .uhr span{font-size:13px}}
+</style>
+<dialog id="pause" aria-labelledby="pause-t" aria-describedby="pause-p">
+  <h2 id="pause-t" tabindex="-1" autofocus>Wir machen uns frisch!</h2>
+  <p id="pause-p">Wir renovieren und haben geschlossen bis zum Samstag, den 16. Januar. Um 19 Uhr geht’s los!</p>
+  <div class="uhr" role="timer" aria-label="Countdown bis zur Öffnung"></div>
+  <button class="btn" type="button" data-zu>Zur Website</button>
+  <button class="zu" type="button" data-zu aria-label="Schließen"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l14 14M16 2L2 16"/></svg></button>
+</dialog>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+// Betriebspause: Oeffnung am 16.01.2027 um 19 Uhr Muenchner Zeit. Danach ist alles hierzu von selbst wirkungslos.
+const AUF=Date.parse('2027-01-16T19:00:00+01:00'),AUFTAG='2027-01-16',zuGerade=()=>Date.now()<AUF;
+const d0=new Date(),heute=[d0.getFullYear(),String(d0.getMonth()+1).padStart(2,'0'),String(d0.getDate()).padStart(2,'0')].join('-');
+
+// Menue
+const kopf=$('#top'),auf=$('.auf');
+const menue=an=>{kopf.classList.toggle('offen',an);auf.setAttribute('aria-expanded',an)};
+auf.addEventListener('click',()=>menue(!kopf.classList.contains('offen')));
+addEventListener('click',e=>{if(!e.target.closest('.auf,#nav'))menue(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape')menue(false)});
+
+// Pop-up mit Countdown: wenn jemand auf die Website kommt, nicht beim Weiterklicken von Seite zu Seite
+// und nicht ueber dem Absage-Link aus der Mail. Gespeichert wird nichts.
+const pause=$('#pause'),uhr=$('.uhr',pause);let takt=0;
+const ticken=()=>{
+  const s=Math.max(0,Math.ceil((AUF-Date.now())/1000));
+  if(!s){pause.close();return}
+  const w=[[s/86400,'Tag','Tage'],[s/3600%24,'Stunde','Stunden'],[s/60%60,'Minute','Minuten'],[s%60,'Sekunde','Sekunden']];
+  uhr.replaceChildren(...w.map(([n,eins,viele],i)=>{const d=document.createElement('div'),b=document.createElement('b'),t=document.createElement('span');n=Math.floor(n);
+    b.append(...String(n).padStart(i?2:1,'0').split('').map(z=>Object.assign(document.createElement('i'),{textContent:z})));t.textContent=n===1?eins:viele;d.append(b,t);return d}));
+};
+const pauseZeigen=()=>{
+  if(pause.open||!zuGerade()||!pause.showModal||location.pathname==='/absagen'||document.referrer.startsWith(location.origin+'/'))return;
+  ticken();pause.showModal();takt=setInterval(ticken,1000);
+};
+pause.addEventListener('close',()=>clearInterval(takt));
+pause.addEventListener('click',e=>{const r=pause.getBoundingClientRect(),daneben=e.target===pause&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom);if(daneben||e.target.closest('[data-zu]'))pause.close()});
+
+const el=(t,o,...k)=>{const e=Object.assign(document.createElement(t),o);e.append(...k);return e};
+const lang=(t,o)=>new Date(t+'T12:00').toLocaleDateString('de-DE',o);
+let gesperrt=[],quizTage=[];
+
+// PubQuiz: vergangene Termine streichen, Auswahl ins Formular uebernehmen
+// Beim Laden stehen die zuletzt bekannten Termine da, danach die aus dem Portal.
+const qd=$('#q-datum');
+const markiere=()=>qd&&$$('.tag').forEach(t=>t.setAttribute('aria-pressed',t.dataset.d===qd.value));
+$$('.tag').forEach(t=>{if(t.dataset.d<heute){t.disabled=true;t.setAttribute('aria-label',t.getAttribute('aria-label')+', vorbei')}});
+if(qd){
+$$('option',qd).forEach(o=>{if(o.value<heute)o.remove()});
+$('#q-termine').addEventListener('click',e=>{const t=e.target.closest('.tag');if(!t||t.disabled)return;qd.value=t.dataset.d;qd.dispatchEvent(new Event('input',{bubbles:true}));markiere();if(innerWidth<=800)$('#f-quiz').scrollIntoView();$('#q-team').focus({preventScroll:true})});
+qd.addEventListener('change',markiere);markiere();
+}
+const quizZeigen=liste=>{
+  const war=qd.value,mon=new Map(),uhr=z=>z.replace(':00','')+' Uhr';
+  liste.forEach(q=>{const m=lang(q.tag,{month:'long',year:'numeric'});if(!mon.has(m))mon.set(m,[]);mon.get(m).push(q)});
+  $('#q-termine').replaceChildren(...[...mon].map(([m,qs])=>el('div',{},el('dt',{textContent:m}),el('dd',{},...qs.map(q=>{
+    const b=el('button',{type:'button',className:'tag',disabled:!q.offen,textContent:+q.tag.slice(8)+'.'});
+    b.dataset.d=q.tag;b.setAttribute('aria-label',lang(q.tag,{weekday:'long',day:'numeric',month:'long'})+', '+q.thema+(q.offen?'':', ausgebucht'));return b})))));
+  const frei=liste.filter(q=>q.offen);
+  qd.replaceChildren(...frei.map(q=>el('option',{value:q.tag,textContent:lang(q.tag,{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})+' – '+q.thema})));
+  if(frei.some(q=>q.tag===war))qd.value=war;
+  const eins=k=>new Set(liste.map(k)).size===1,besonders=liste.filter(q=>q.thema!=='Normal Quiz');
+  $('#q-themen').textContent=!liste.length?'Gerade stehen keine Termine fest. Schaut bald wieder vorbei!'
+    :(eins(q=>q.thema)?'Aktuell alles '+liste[0].thema+'.':besonders.map(q=>q.thema+' am '+lang(q.tag,{day:'numeric',month:'long'})).join(', ')+'.')+' Tippt auf euren Termin.';
+  if(liste.length){
+    $('#q-wann').textContent=eins(q=>new Date(q.tag+'T12:00').getDay())?lang(liste[0].tag,{weekday:'long'})+'s':'Siehe Termine';
+    $('#q-beginn').textContent=eins(q=>q.zeit)?uhr(liste[0].zeit):liste.map(q=>q.zeit).sort()[0].replace(':00','')+' Uhr, je nach Termin';
+  }
+  $('.btn',$('#f-quiz')).disabled=!frei.length;
+  markiere();
+};
+
+// Reservierung: Hinweise zu Wochentag und Anzahlung
+const rd=$('#r-datum'),ra=$('#r-anzahl');if(rd)rd.min=zuGerade()&&heute<AUFTAG?AUFTAG:heute;
+const pruefe=()=>{
+  if(!rd)return;
+  const n=+ra.value||0,t=[];
+  const pausiert=rd.value&&rd.value<AUFTAG&&zuGerade();
+  if(pausiert)t.push('Bis zum 15. Januar haben wir geschlossen. Ab Samstag, 16. Januar, sind wir wieder für euch da.');
+  if(quizTage.includes(rd.value))t.push('An diesem Abend ist PubQuiz, da gibt es keine Reservierungen. Meldet euer Team gerne auf der Seite PubQuiz an.');
+  if(gesperrt.includes(rd.value))t.push('An diesem Abend können wir leider keine Reservierungen mehr annehmen.');
+  if(!pausiert&&rd.value===heute&&new Date().getHours()>=15)t.push('Für heute nehmen wir online nichts mehr an. Kommt gerne einfach vorbei.');
+  if(n>=15)t.push('Anzahlung ab 15 Personen: '+n+' × 10 € = '+(n*10).toLocaleString('de-DE')+' € per PayPal.');
+  $('#r-hin').textContent=t.join(' ');
+};
+if(rd){ra.addEventListener('input',pruefe);rd.addEventListener('input',pruefe)}
+
+// Formulare: Die Anfrage geht an unseren Server und erscheint im Team-Portal
+const POST='reservierung@bar-rennbahn.de',POSTQUIZ='pubquiz@bar-rennbahn.de',v=id=>$(id).value.trim();
+const PANNE='Das hat gerade nicht geklappt. Prüft eure Internetverbindung oder schreibt uns an '+POST+'.';
+const server=async daten=>{
+  try{
+    const a=await fetch('https://ldtudrdedvgroxpinsew.supabase.co/functions/v1/reservierung',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(daten)});
+    const j=await a.json();return j&&typeof j==='object'?j:{fehler:PANNE};
+  }catch(e){return {fehler:PANNE}}
+};
+const datum=t=>new Date(t+'T12:00').toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+const senden=(f,daten,danke)=>f&&f.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const b=$('.btn',f),ok=$('.ok',f),alt=b.textContent;
+  if(b.disabled)return;
+  b.disabled=true;b.textContent='Wird gesendet …';ok.textContent='';
+  const d=daten(),a=await server({aktion:'anfrage',webseite:$('[name=webseite]',f).value,...d});
+  b.disabled=false;b.textContent=alt;
+  ok.classList.toggle('nein',!a.ok);ok.textContent=a.ok?danke(d):(a.fehler||PANNE).replace(POST,d.art==='quiz'?POSTQUIZ:POST);
+  if(a.ok){f.reset();markiere();pruefe();f.classList.add('fertig');f.scrollIntoView({block:'nearest'})}
+});
+senden($('#f-quiz'),()=>({art:'quiz',tag:v('#q-datum'),name:v('#q-team'),personen:v('#q-anzahl'),email:v('#q-mail'),nachricht:v('#q-sonst')}),
+  d=>'Danke, eure Anmeldung für '+datum(d.tag)+' ist da! Wir melden uns per Mail an '+d.email+'. Erst mit unserer Zusage ist euer Platz sicher.');
+senden($('#f-res'),()=>({art:'normal',tag:v('#r-datum'),zeit:v('#r-zeit'),name:v('#r-name'),personen:v('#r-anzahl'),email:v('#r-mail'),telefon:v('#r-tel'),nachricht:v('#r-text')}),
+  d=>'Danke, eure Anfrage für '+datum(d.tag)+' ist da! Wir melden uns per Mail an '+d.email+'. Erst mit unserer Zusage ist die Reservierung gültig.');
+
+// Freie Termine und gesperrte Abende aus dem Portal holen
+const sperren=async()=>{
+  if(!qd&&!rd)return;
+  const a=await server({aktion:'termine'});
+  if(!Array.isArray(a.tage))return;
+  gesperrt=a.tage;
+  if(Array.isArray(a.quiz)){quizTage=a.quiz.map(q=>q.tag);if(qd)quizZeigen(a.quiz)}
+  pruefe();
+};
+
+// Absage-Link aus der Zusage: erst zeigen, dann auf Knopfdruck absagen
+const abText=$('#ab-text'),abJa=$('#ab-ja');let abNr='';
+const absagen=async ja=>{
+  if(!abJa)return;
+  const m=location.hash.match(/^#absagen-([0-9a-f]{64})$/);
+  abJa.hidden=true;
+  if(!m){abText.textContent='Der Link ist unvollständig. Öffnet ihn bitte noch einmal aus unserer Mail oder schreibt uns an '+POST+'.';return}
+  abNr=m[1];abText.textContent='Einen Moment bitte …';
+  const a=await server({aktion:ja===true?'absagen':'ansehen',schluessel:abNr}),r=a.reservierung;
+  if(!r){abText.textContent=a.fehler||PANNE;return}
+  const was=r.name+', '+r.personen+(r.personen===1?' Person':' Personen')+', '+datum(r.tag)+' um '+r.zeit+' Uhr';
+  abText.textContent=r.stand==='abgesagt'?(ja===true?'Eure Reservierung ist abgesagt: '+was+'. Danke fürs Bescheidgeben, bis zum nächsten Mal!':'Diese Reservierung ist schon abgesagt: '+was+'.')
+    :r.stand==='vorbei'?'Dieser Abend ist schon vorbei: '+was+'.':'Möchtet ihr diese Reservierung absagen? '+was+'.';
+  abJa.hidden=r.stand!=='offen';
+};
+if(abJa)abJa.addEventListener('click',()=>absagen(true));
+addEventListener('hashchange',absagen);
+sperren();absagen();pauseZeigen();
+}
+</script>
+</body>
+</html>
+
