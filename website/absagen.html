@@ -57,8 +57,14 @@ alt();addEventListener('hashchange',alt)}
 .top nav a{display:flex;align-items:center;min-height:44px;color:var(--sand);text-decoration:none;white-space:nowrap}.top nav a:hover,.top nav a[aria-current]{color:var(--amber)}
 .auf{display:none;margin-left:auto;width:48px;height:48px;margin-right:-11px;padding:0 11px;background:none;border:0;cursor:pointer}.auf i{display:block;height:2px;margin:5px 0;border-radius:2px;background:var(--creme);transition:transform .2s,opacity .2s}
 .offen .auf i:nth-child(1){transform:translateY(7px) rotate(45deg)}.offen .auf i:nth-child(2){opacity:0}.offen .auf i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
-/* --d: Abstand der Neonroehre im Logo zum oberen Rand, gilt unten auch fuer Menueknopf und "Jetzt reservieren" */
-@media(max-width:800px){:root{--d:calc(27px + 0.08*min(420px,100vw - 2*var(--rand)))}}
+/* Handy: --v schiebt auf der Startseite alles ab dem Logo nach unten. --d: Abstand von Menueknopf und "Jetzt reservieren" zum unteren Rand.
+   --e: so viel laenger ist die Startseite, damit die Linie ueber Impressum & Co. knapp unter dem sichtbaren Bild liegt.
+   Safari am iPhone zeigt unter seiner schwebenden Leiste noch rund 97px mehr Seite, als 100svh angibt. */
+@media(max-width:800px){:root{--v:24px;--d:calc(27px + 0.08*min(420px,100vw - 2*var(--rand)) - var(--v));--e:calc(100lvh - 100svh + 3px)}
+ @supports(-webkit-touch-callout:none){:root{--e:max(100lvh - 100svh + 3px,102px)}}
+ /* Safari faerbt den Balken mit der Uhrzeit immer einfarbig: das Licht laeuft deshalb nach oben hin sanft ins Dunkelblau aus */
+ body{background:linear-gradient(var(--grund),rgba(7,14,38,.86) 22px,rgba(7,14,38,.55) 60px,rgba(7,14,38,.22) 104px,rgba(7,14,38,0) 150px) no-repeat,radial-gradient(900px 620px at 100% 40px,rgba(61,30,12,.8),transparent 70%) no-repeat var(--grund)}
+}
 @media(max-width:700px){
  .auf{display:block;position:fixed;right:var(--rand);bottom:var(--d);width:46px;height:46px;margin:0;padding:0 13px;border:1px solid var(--schiefer);border-radius:50%;background:var(--flaeche);box-shadow:0 6px 22px rgba(0,0,0,.45)}
  .top nav{display:none;position:fixed;right:var(--rand);bottom:calc(var(--d) + 58px);width:220px;flex-direction:column;gap:0;padding:8px 22px;border:1px solid var(--schiefer);border-radius:18px;background:var(--flaeche);box-shadow:0 10px 34px rgba(0,0,0,.5)}
@@ -75,7 +81,7 @@ alt();addEventListener('hashchange',alt)}
 <style>
 [data-page=home].on{margin-block:auto}.start{align-items:center}.start h1 img{width:min(420px,100%);translate:-8.25% 0;animation:an 2.6s linear 1}@keyframes an{0%,6%,10%,20%,27%,31%,64%,66%{opacity:.16}7%,9%,21%,26%,32%,44%,50%,63%,67%,78%,84%,100%{opacity:1}47%{opacity:.4}81%{opacity:.55}}html:has([data-page=home].on) .top{position:relative;background:none;border-color:transparent}html:has([data-page=home].on) .top .logo{visibility:hidden}
 .start .claim{margin-top:6px;position:relative;top:-12px}.start .res{display:inline-flex;align-items:center;min-height:44px;margin-top:20px;color:var(--orange);text-decoration:none}.start .res:hover{color:var(--amber)}.start .zeilen>div{padding-block:18px;align-items:center}.start .zeilen dd{white-space:nowrap}
-@media(max-width:800px){[data-page=home].on{flex:1;display:flex;margin-block:0;min-height:max(100svh - 68px,448px);padding-block:32px calc(var(--d) + 2px)}.start{display:flex;flex-direction:column;align-items:stretch;gap:0}.start>div{display:contents}.start h1{position:relative;top:-74px}.start .claim{top:-86px}.start .zeilen{position:absolute;left:var(--rand);right:var(--rand);top:max(50svh - 108px,176px)}.start .zeilen>div{gap:8px}.start .zeilen>div:last-child{border:0}.start .res{order:1;align-self:flex-start;margin-top:auto}}
+@media(max-width:800px){[data-page=home].on{flex:1;display:flex;margin-block:0;min-height:calc(max(100svh - 68px,448px) + var(--e));padding-block:32px calc(var(--d) + 2px + var(--e))}.start{display:flex;flex-direction:column;align-items:stretch;gap:0}.start>div{display:contents}.start h1{position:relative;top:calc(var(--v) - 74px)}.start .claim{top:calc(var(--v) - 86px)}.start .zeilen{position:absolute;left:var(--rand);right:var(--rand);top:calc(max(50svh - 108px,176px) + var(--v))}.start .zeilen>div{gap:8px}.start .zeilen>div:last-child{border:0}.start .res{order:1;align-self:flex-start;margin-top:auto}}
 </style>
 <style>
 .preis{white-space:nowrap;font-size:min(17px,3.7vw)}.liste{columns:2;column-gap:clamp(36px,7vw,88px)}.kat{break-inside:avoid;padding-bottom:40px}
