@@ -1801,6 +1801,14 @@ function adminSettings(){
       <button class="btn" data-act="clearmonth">Zuteilungen leeren</button>
       <button class="btn danger" data-act="resetmonth">Monat zurücksetzen</button>
     </div>
+  </div>
+
+  <div class="card panel">
+    <h2>Sicherung</h2>
+    <p>Jede Nacht sichert das Portal Team, Dienstpläne und Zeiten von selbst und hebt die Stände 14 Tage auf. Lade dir
+      zusätzlich nach jedem Monatsabschluss eine Datei herunter und bewahr sie geschützt auf: Sie enthält alle Zeiten
+      und Löhne. Reservierungen sind nicht dabei.</p>
+    <button class="btn" data-act="sicherung">Sicherung herunterladen</button>
   </div>`;
 }
 
@@ -2741,8 +2749,9 @@ function csvFeld(v){
 }
 const csvZeile = a => a.map(csvFeld).join(";");
 
-function csvLaden(name, text){
-  const blob = new Blob(["﻿" + text], {type:"text/csv;charset=utf-8"});
+const csvLaden = (name, text) => dateiLaden(name, "﻿" + text, "text/csv;charset=utf-8");
+function dateiLaden(name, text, typ){
+  const blob = new Blob([text], {type:typ});
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url; a.download = name;
@@ -3633,6 +3642,8 @@ function hilfeBuero(){
       <li><b>Zuteilungen leeren</b> nimmt alle Personen aus dem Plan des gezeigten Monats,
         <b>Monat zurücksetzen</b> baut ihn neu aus den Standardschichten auf. Erfasste Zeiten bleiben in beiden
         Fällen erhalten.</li>
+      ${isAdmin() ? `<li><b>Sicherung:</b> läuft jede Nacht von selbst, aufgehoben werden 14 Tage. Zusätzlich kannst du
+        den Stand von jetzt als Datei herunterladen, am besten nach jedem Monatsabschluss.</li>` : ""}
     </ul>`}`)}
 
   ${hTeil("hb-fragen", "Häufige Fragen", `
@@ -4366,6 +4377,14 @@ async function einstellClick(act, el){
       ui.formInfo = "";
       if(await write(sb.rpc("vorlagen_speichern", {p_vorlagen: rows}), true)) ui.formInfo = "Vorlagen gespeichert.";
       render(); return true;
+    }
+    case "sicherung": {
+      setSync("load");
+      const {data, error} = await sb.rpc("sicherung_holen");
+      setSync("");
+      if(error || !data){ sag("Die Sicherung konnte nicht geladen werden. " + (error ? fehlerText(error) : "")); return true; }
+      dateiLaden("Rennbahn_Sicherung_" + berHeute() + ".json", JSON.stringify(data), "application/json");
+      return true;
     }
     case "clearmonth":
       ask("Alle Zuteilungen in " + monthLabel(k) + " leeren? Schichten und Eintragungen bleiben."
