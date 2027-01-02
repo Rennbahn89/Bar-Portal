@@ -67,74 +67,82 @@ const PATCH_VON = "D. Henrich";
    hochzählen — dann bittet die App alle erneut um Zustimmung.
    Ein Text in eckigen Klammern [ … ] ist eine Aufzählung. */
 const VB = {
-  fassung: "1",
-  stand: "30. Dezember 2026",
+  fassung: "2",
+  stand: "2. Januar 2027",
   titel: "Nutzungsvereinbarung und Datenschutzhinweise",
-  untertitel: "Dienstplan-App der Bar Rennbahn Schwabing",
+  untertitel: "Team-Portal der Bar Rennbahn Schwabing",
+  neu: [
+    "Reservierungen und PubQuiz sind dazugekommen. Was du dort über Gäste siehst, bleibt vertraulich (Punkt 5).",
+    "Deine Verfügbarkeiten kannst du selbst ändern, bis der Dienstplan freigegeben ist (Punkt 3).",
+    "Beim Datenschutz stehen jetzt die Rollen, der Mailversand über Zoho, die Sicherungskopien und was beim Löschen eines Zugangs passiert (Punkte 9 bis 12)."
+  ],
   einleitung: [
-    "Diese Vereinbarung regelt, wie du die Dienstplan-App nutzt, und erklärt, was dabei mit deinen Daten geschieht. Teil A enthält die Regeln für die Nutzung; ihnen stimmst du zu. Teil B informiert dich über den Datenschutz; diese Hinweise nimmst du zur Kenntnis."
+    "Diese Vereinbarung regelt, wie du das Team-Portal nutzt, und erklärt, was dabei mit deinen Daten geschieht. Teil A enthält die Regeln für die Nutzung; ihnen stimmst du zu. Teil B informiert dich über den Datenschutz; diese Hinweise nimmst du zur Kenntnis."
   ],
   teile: [
-    {titel: "Teil A · Nutzung der App", abschnitte: [
-      {t: "1 · Wer die App betreibt und für wen sie gilt", a: [
-        "Die App wird von der Rennbahn Schwabing GmbH, Feilitzschstraße 12, 80802 München, betrieben (im Folgenden: die Bar). Wo von „Büro“ die Rede ist, sind die Personen gemeint, die für die Bar planen und abrechnen.",
-        "Die App dient der Dienstplanung und der Erfassung der Arbeitszeiten: Du trägst ein, wann du nicht kannst, siehst den Dienstplan und prüfst deine erfassten Arbeitszeiten.",
+    {titel: "Teil A · Nutzung des Portals", abschnitte: [
+      {t: "1 · Wer das Portal betreibt und für wen die Vereinbarung gilt", a: [
+        "Das Portal unter team.bar-rennbahn.de wird von der Rennbahn Schwabing GmbH, Feilitzschstraße 12, 80802 München, betrieben (im Folgenden: die Bar). „Büro“ meint die Geschäftsführung, die Betriebsleitung und alle, die im Portal den Dienstplan oder die Zeiterfassung machen.",
+        "Das Portal dient der Dienstplanung, der Erfassung der Arbeitszeiten und der Verwaltung von Reservierungen und PubQuiz.",
         "Die Vereinbarung gilt für alle, die einen Zugang haben. Sie ergänzt deinen Arbeitsvertrag und ersetzt ihn nicht. Wo sich beide widersprechen, gehen der Arbeitsvertrag und das Gesetz vor."
       ]},
       {t: "2 · Dein Zugang", a: [
-        "Dein Zugang ist persönlich. Halte dein Passwort geheim und gib es an niemanden weiter, auch nicht an Kolleginnen und Kollegen.",
-        "Trag nichts für andere ein und bestätige nichts im Namen anderer.",
-        "Melde dich ab, wenn du die App auf einem Gerät nutzt, das nicht dir gehört. Hast du den Verdacht, dass jemand anderes deinen Zugang benutzt, ändere dein Passwort und sag sofort im Büro Bescheid.",
-        "Das Büro kann einen Zugang sperren, wenn er missbraucht wird. Mit dem Ende deiner Beschäftigung endet auch dein Zugang."
+        "Dein Zugang ist persönlich. Halte dein Passwort geheim und gib es an niemanden weiter, auch nicht an Kolleginnen und Kollegen. Trag nichts für andere ein und bestätige nichts in ihrem Namen, außer es gehört zu deiner Rolle.",
+        "Was du sehen und ändern kannst, hängt von deinen Rollen ab: Mitarbeiter, Dienstplan, Zeiterfassung, PubQuiz und Reservierungen. Nutze sie nur für deine Arbeit in der Bar.",
+        "Melde dich ab, wenn du das Portal auf einem fremden Gerät nutzt. Hast du den Verdacht, dass jemand anderes deinen Zugang benutzt, ändere dein Passwort und sag sofort im Büro Bescheid.",
+        "Wird ein Zugang missbraucht, kann die Bar ihn sperren. Mit dem Ende deiner Beschäftigung endet auch dein Zugang."
       ]},
       {t: "3 · Verfügbarkeiten und Dienstplan", a: [
-        "Trag deine Verfügbarkeiten vollständig, wahrheitsgemäß und bis zu dem Termin ein, den das Büro nennt. Nach dem Bestätigen kann nur das Büro deine Angaben wieder zum Ändern öffnen.",
+        "Trag deine Verfügbarkeiten vollständig, wahrheitsgemäß und bis zu dem Termin ein, den das Büro nennt. Bis der Dienstplan freigegeben ist, kannst du sie selbst ändern und bestätigst sie dann neu. Danach gehen Änderungen nur über das Büro.",
         "Der vom Büro freigegebene Dienstplan ist deine verbindliche Einteilung. Ein Plan, der noch nicht freigegeben ist, gilt noch nicht.",
         "Tausch, Absage und Änderungen laufen über das Büro und gelten erst, wenn sie im Dienstplan stehen.",
-        "Die App ersetzt keine Krankmeldung: Bist du krank oder fällst du kurzfristig aus, melde dich wie gewohnt direkt beim Büro oder bei der Schichtleitung."
+        "Das Portal ersetzt keine Krankmeldung: Bist du krank oder fällst du kurzfristig aus, melde dich wie gewohnt direkt beim Büro oder bei der Schichtleitung."
       ]},
       {t: "4 · Zeiterfassung", a: [
-        "Das Büro trägt zu jeder Schicht Beginn, Ende und Pause ein. Du prüfst diese Angaben in der App, korrigierst sie, wenn sie nicht stimmen, und trägst eine fehlende Schicht nach. Korrekturen und Nachträge sieht das Büro; es bestätigt sie oder klärt sie mit dir.",
+        "Das Büro trägt zu jeder Schicht Beginn, Ende und Pause ein. Du prüfst diese Angaben, korrigierst sie, wenn sie nicht stimmen, und trägst eine fehlende Schicht nach. Das Büro bestätigt deine Korrekturen und Nachträge oder klärt sie mit dir.",
         "Mit dem Bestätigen eines Monats erklärst du, dass die angezeigten Zeiten nach deinem Wissen stimmen. Die bestätigten Zeiten sind Grundlage der Lohnabrechnung.",
         "Mach alle Angaben wahrheitsgemäß. Bewusst falsche Angaben zur Arbeitszeit sind ein schwerer Verstoß gegen den Arbeitsvertrag und können arbeitsrechtliche Folgen haben.",
         "Deine Bestätigung ist kein Verzicht auf Ansprüche. Fällt dir später ein Fehler auf, melde ihn dem Büro; er wird dann berichtigt."
       ]},
       {t: "5 · Vertraulichkeit", a: [
-        "In der App siehst du Vornamen, Verfügbarkeiten und Schichten deiner Kolleginnen und Kollegen. Nutze diese Angaben nur für die Arbeit und gib sie nicht an Außenstehende weiter, auch nicht als Bildschirmfoto in sozialen Netzwerken oder öffentlichen Gruppen."
+        "Team: Du siehst Vornamen, Verfügbarkeiten und Schichten deiner Kolleginnen und Kollegen, je nach Rolle auch Arbeitszeiten und Löhne. Nutze diese Angaben nur für die Arbeit.",
+        "Gäste: Im Abendplan siehst du Namen, Uhrzeit, Personenzahl, Tisch und Notizen. Wer Reservierungen oder PubQuiz bearbeitet, sieht auch E-Mail-Adresse, Telefonnummer und Nachricht. Nutze diese Angaben nur, um Anfragen zu beantworten und den Abend vorzubereiten. Schreib in Notizen nur, was für den Abend nötig ist.",
+        "Gib nichts davon an Außenstehende weiter, auch nicht als Bildschirmfoto, in sozialen Netzwerken oder in öffentlichen Gruppen. Speichere Gästedaten nicht privat. Ausdrucke bleiben in der Bar und werden vernichtet, sobald sie nicht mehr gebraucht werden. Das alles gilt auch nach dem Ende deiner Beschäftigung."
       ]},
       {t: "6 · Technik und Erreichbarkeit", a: [
-        "Die App läuft im Browser, eine Installation ist nicht nötig. Du kannst sie auf deinem eigenen Gerät nutzen. Wenn du das nicht möchtest oder nicht kannst, sag im Büro Bescheid; dann finden wir einen anderen Weg.",
-        "Die Bar bemüht sich, die App verfügbar zu halten, kann das aber nicht jederzeit zusichern. Ist die App nicht erreichbar, gelten der zuletzt freigegebene Dienstplan und die Absprachen mit dem Büro.",
-        "Versuche nicht, Schutzvorkehrungen der App zu umgehen oder auf Daten zuzugreifen, die nicht für dich bestimmt sind."
+        "Das Portal läuft im Browser, eine Installation ist nicht nötig. Du kannst es auf deinem eigenen Gerät nutzen. Wenn du das nicht möchtest oder nicht kannst, sag im Büro Bescheid; dann finden wir einen anderen Weg.",
+        "Die Bar bemüht sich, das Portal verfügbar zu halten, kann das aber nicht jederzeit zusichern. Ist es nicht erreichbar, gelten der zuletzt freigegebene Dienstplan und die Absprachen mit dem Büro.",
+        "Versuche nicht, Schutzvorkehrungen zu umgehen oder auf Daten zuzugreifen, die nicht für dich bestimmt sind."
       ]},
       {t: "7 · Änderungen", a: [
-        "Ändert sich diese Vereinbarung wesentlich, zeigt dir die App die neue Fassung und bittet dich erneut um Zustimmung. Die gültige Fassung kannst du jederzeit in der App unter „Konto“ nachlesen.",
+        "Ändert sich diese Vereinbarung wesentlich, zeigt dir das Portal die neue Fassung und bittet dich erneut um Zustimmung. Die gültige Fassung kannst du jederzeit in den Einstellungen nachlesen.",
         "Sollte eine einzelne Regelung unwirksam sein, bleiben die übrigen bestehen."
       ]}
     ]},
     {titel: "Teil B · Datenschutzhinweise nach Art. 13 DSGVO", abschnitte: [
       {t: "8 · Wer verantwortlich ist", a: [
-        "Verantwortlich für die Verarbeitung deiner Daten ist die Rennbahn Schwabing GmbH, Feilitzschstraße 12, 80802 München. Fragen zum Datenschutz richtest du an die Geschäftsführung, am einfachsten über das Büro."
+        "Verantwortlich für die Verarbeitung deiner Daten ist die Rennbahn Schwabing GmbH, Feilitzschstraße 12, 80802 München, info@bar-rennbahn.de. Fragen zum Datenschutz richtest du an die Geschäftsführung."
       ]},
       {t: "9 · Welche Daten verarbeitet werden", a: [
         [
-          "Zugang: dein Vorname oder Anzeigename, deine E-Mail-Adresse, dein Passwort (nicht im Klartext gespeichert und für niemanden lesbar), deine Rolle (Team oder Büro) und Kennzeichen wie „aktiv“, „wird eingeplant“ oder „Schichtleitung“",
+          "Zugang: dein Vorname oder Anzeigename, deine E-Mail-Adresse, dein Passwort (nicht im Klartext gespeichert und für niemanden lesbar), deine Rollen und Kennzeichen wie „aktiv“ oder „Schichtleiter“",
           "Verfügbarkeiten: die Tage, an denen du nicht kannst, und ob du sie bestätigt hast",
           "Dienstplan: deine Schichten mit Datum, Uhrzeit und Bezeichnung",
-          "Arbeitszeiten: Datum, Beginn, Ende, Pause und Dauer jeder Schicht, Zeiten als Schichtleitung, deine Korrekturen, Nachträge und Anmerkungen sowie die Bestätigungen von dir und vom Büro, jeweils mit Zeitpunkt",
+          "Arbeitszeiten: Datum, Beginn, Ende, Pause und Dauer jeder Schicht, Zeiten als Schichtleitung, deine Korrekturen und Nachträge sowie die Bestätigungen von dir und vom Büro, jeweils mit Zeitpunkt",
           "Abrechnung, nur für das Büro sichtbar: ob du im Minijob arbeitest, deine vereinbarten Monatsstunden und eine aus Stunden und Stundenlohn berechnete Lohnvorschau",
+          "Reservierungen und PubQuiz, nur wenn du sie bearbeitest: welche Anfrage du wann beantwortet und welchen Abend du gesperrt hast",
           "deine Zustimmung zu dieser Vereinbarung mit Fassung und Zeitpunkt",
           "technische Daten beim Aufruf: IP-Adresse, Zeitpunkt, Browser und Gerät, wie sie bei jedem Abruf einer Internetseite anfallen, sowie der Zeitpunkt deiner letzten Anmeldung"
         ],
-        "Auf deinem Gerät speichert die App nur, was sie für den Betrieb braucht: deine Anmeldung, die Wahl zwischen heller und dunkler Darstellung und technische Merker für den Ablauf. Es gibt keine Werbung, keine Auswertung deines Nutzungsverhaltens und keine Cookies zu solchen Zwecken."
+        "Auf deinem Gerät speichert das Portal nur, was es für den Betrieb braucht: deine Anmeldung, die Wahl zwischen heller und dunkler Darstellung und technische Merker für den Ablauf. Es gibt keine Werbung, keine Auswertung deines Nutzungsverhaltens und keine Cookies zu solchen Zwecken."
       ]},
       {t: "10 · Wozu und auf welcher Rechtsgrundlage", a: [
         [
           "Dienstplanung, Verfügbarkeiten und Verwaltung deines Zugangs: zur Durchführung deines Arbeitsverhältnisses (Art. 6 Abs. 1 Buchst. b DSGVO, ergänzend § 26 BDSG, soweit anwendbar)",
           "Erfassung der Arbeitszeiten: zur Erfüllung gesetzlicher Aufzeichnungspflichten (Art. 6 Abs. 1 Buchst. c DSGVO in Verbindung mit § 17 Mindestlohngesetz und § 16 Abs. 2 Arbeitszeitgesetz) und als Grundlage der Lohnabrechnung (Art. 6 Abs. 1 Buchst. b DSGVO)",
-          "technischer Betrieb, Sicherheit und Nachweis deiner Zustimmung: berechtigtes Interesse der Bar an einem sicheren und nachvollziehbaren Betrieb (Art. 6 Abs. 1 Buchst. f DSGVO)"
+          "technischer Betrieb, Sicherheit, Sicherungskopien, Nachweis deiner Zustimmung und Nachvollziehbarkeit bei Reservierungen: berechtigtes Interesse der Bar an einem sicheren und nachvollziehbaren Betrieb (Art. 6 Abs. 1 Buchst. f DSGVO)"
         ],
-        "Die Angaben sind für deine Einplanung und für die gesetzlich vorgeschriebene Zeiterfassung erforderlich. Automatisierte Entscheidungen oder Profiling gibt es nicht: Die App rechnet nur, etwa Stunden und Mindestpausen; entschieden wird von Menschen."
+        "Die Angaben sind für deine Einplanung und für die gesetzlich vorgeschriebene Zeiterfassung erforderlich. Automatisierte Entscheidungen oder Profiling gibt es nicht: Das Portal rechnet nur, etwa Stunden und Mindestpausen; entschieden wird von Menschen."
       ]},
       {t: "11 · Wer deine Daten sieht", a: [
         [
@@ -142,10 +150,11 @@ const VB = {
           "Deine Arbeitszeiten sehen nur du und das Büro. Angaben zur Abrechnung sieht nur das Büro.",
           "Die für die Lohnabrechnung nötigen Stunden gibt das Büro an die Lohnbuchhaltung oder Steuerberatung der Bar weiter. Behörden erhalten Daten nur, soweit ein Gesetz das verlangt, etwa bei einer Prüfung der Arbeitszeitaufzeichnungen."
         ],
-        "Für den Betrieb der App setzt die Bar technische Dienstleister ein:",
+        "Für den Betrieb des Portals setzt die Bar technische Dienstleister ein:",
         [
-          "Supabase: Datenbank, Anmeldung und Versand der Einladungs- und Passwort-Mails. Die Daten der App liegen in einem Rechenzentrum in der Europäischen Union (Irland).",
-          "Cloudflare (Cloudflare Germany GmbH, Rosental 7, 80331 München): liefert die App-Seite aus und erfährt dabei deine IP-Adresse, aber keine Inhalte aus der App."
+          "Supabase: Datenbank und Anmeldung. Die Daten liegen in einem Rechenzentrum in der Europäischen Union (Irland).",
+          "Zoho Mail (Zoho Corporation B.V., Beneluxlaan 4B, 3527 HT Utrecht, Niederlande): verschickt Einladungs- und Passwort-Mails und erfährt dabei deine E-Mail-Adresse und den Inhalt der Mail. Das Konto liegt in europäischen Rechenzentren.",
+          "Cloudflare (Cloudflare Germany GmbH, Rosental 7, 80331 München): liefert die Seiten des Portals aus und erfährt dabei deine IP-Adresse, aber keine Inhalte aus dem Portal."
         ],
         "Diese Anbieter oder ihre Unterauftragnehmer sitzen teilweise außerhalb der Europäischen Union, insbesondere in den USA. Für solche Übermittlungen gelten Angemessenheitsbeschlüsse der EU-Kommission oder Standardvertragsklauseln (Art. 45 und 46 DSGVO)."
       ]},
@@ -153,7 +162,9 @@ const VB = {
         [
           "Arbeitszeitaufzeichnungen: mindestens zwei Jahre, weil das Gesetz es verlangt (§ 17 Mindestlohngesetz, § 16 Abs. 2 Arbeitszeitgesetz). Soweit sie Grundlage der Lohnabrechnung sind, gelten die längeren steuer- und sozialversicherungsrechtlichen Aufbewahrungsfristen für Lohnunterlagen.",
           "Dienstpläne und Verfügbarkeiten: solange sie für die Planung und zum Nachvollziehen der Arbeitszeiten gebraucht werden, längstens so lange wie die zugehörigen Arbeitszeitaufzeichnungen.",
-          "Zugang und Zustimmung: bis zum Ende deiner Beschäftigung. Danach wird der Zugang gesperrt und gelöscht, sobald keine Aufbewahrungsfrist mehr entgegensteht.",
+          "Zugang: Endet deine Beschäftigung, wird dein Zugang samt E-Mail-Adresse gelöscht. Dein Name und deine Zustimmung bleiben gespeichert, solange deine alten Dienste und Arbeitszeiten aufbewahrt werden müssen.",
+          "Reservierungen und PubQuiz: 30 Tage nach dem Abend wird die Anfrage gelöscht und damit auch, wer sie bearbeitet hat.",
+          "Sicherungskopien: Sie entstehen jede Nacht und werden nach 14 Tagen gelöscht. Lädt die Geschäftsführung eine Sicherung herunter, bewahrt sie diese geschützt und nicht länger auf als die Arbeitszeitaufzeichnungen.",
           "Technische Protokolle der Dienstleister: nur kurzzeitig, nach deren eigenen Fristen."
         ]
       ]},
@@ -164,7 +175,7 @@ const VB = {
     ]}
   ],
   schluss: [
-    "Mit dem Haken und dem Knopf „Zustimmen und weiter“ erklärst du dich mit Teil A einverstanden und bestätigst, Teil B zur Kenntnis genommen zu haben. Die App hält Fassung und Zeitpunkt deiner Zustimmung fest."
+    "Mit dem Haken und dem Knopf „Zustimmen und weiter“ erklärst du dich mit Teil A einverstanden und bestätigst, Teil B zur Kenntnis genommen zu haben. Das Portal hält Fassung und Zeitpunkt deiner Zustimmung fest."
   ]
 };
 /* Das PDF derselben Fassung liegt neben der App */
@@ -568,7 +579,13 @@ async function vbOffen(){
   const z = await vbLaden();
   if(!z) return false;
   zustimmungen = z;
-  return !z[me.id];
+  if(z[me.id]) return false;
+  /* Schon einer früheren Fassung zugestimmt? Dann zeigen, was neu ist. */
+  try{
+    const {data} = await sb.from("terms_acceptances").select("version").eq("user_id", me.id).limit(1);
+    ui.vbNeu = !!(data && data.length);
+  }catch(e){ ui.vbNeu = false; }
+  return true;
 }
 
 const VB_ZEIT = new Intl.DateTimeFormat("de-DE", {timeZone:"Europe/Berlin",
@@ -895,8 +912,10 @@ function viewTerms(){
   return `
   <div class="login vb-seite"><div class="card login-card vb-karte">
     <div class="mark"><span class="dot"></span>
-      <div><h1>Bevor es losgeht</h1><p>Bitte lies die Nutzungsvereinbarung und stimme ihr zu.</p></div>
+      ${ui.vbNeu ? `<div><h1>Neue Nutzungsvereinbarung</h1><p>Bitte lies die neue Fassung und stimme ihr zu.</p></div>`
+        : `<div><h1>Bevor es losgeht</h1><p>Bitte lies die Nutzungsvereinbarung und stimme ihr zu.</p></div>`}
     </div>
+    ${ui.vbNeu ? `<div class="vb-neues"><b>Das ist neu:</b><ul>${VB.neu.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
     <div class="vb-rahmen" tabindex="0" role="region" aria-label="Nutzungsvereinbarung">${vbHtml()}</div>
     <form class="stack" data-form="terms">
       <label class="vb-haken"><input type="checkbox" name="ok">
@@ -927,7 +946,7 @@ function viewVbLesen(){
     ${am ? `<div class="banner ok">Du hast dieser Fassung${vbWann(am, true) ? " am " + esc(vbWann(am, true)) : ""} zugestimmt.</div>` : ""}
     ${vbHtml()}
     <p class="luft vb-akt">
-      <button class="btn primary" data-act="vbzu">Zurück zur App</button>
+      <button class="btn primary" data-act="vbzu">Zurück zum Portal</button>
       <a class="btn" href="${VB_PDF}" target="_blank" rel="noopener">Als PDF öffnen</a>
     </p>
   </article>${fussnote()}</div></main>`;

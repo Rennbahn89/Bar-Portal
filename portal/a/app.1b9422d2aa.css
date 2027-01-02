@@ -801,7 +801,9 @@ button.ze-h:disabled{cursor:not-allowed}
   /* Zustimmungsseite: die Karte nutzt die Breite, der Rand wird schmal */
   .login.vb-seite{padding:12px; place-items:start center}
   .login-card.vb-karte{padding:20px 15px 18px}
-  .vb-rahmen{padding:13px 13px 11px; max-height:50dvh}
+  .vb-neues{font-size:14px; line-height:1.5; margin:0 0 14px}
+.vb-neues ul{margin:4px 0 0; padding-left:18px}
+.vb-rahmen{padding:13px 13px 11px; max-height:50dvh}
   .einl-felder{grid-template-columns:1fr}
 }
 
