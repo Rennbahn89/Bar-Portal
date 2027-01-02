@@ -1681,25 +1681,8 @@ function adminTeam(){
 
     <details class="mehr">
       <summary>Was bedeuten die Schalter?</summary>
-      <p>Die <b>Rollen</b> lassen sich frei kombinieren. <b>Mitarbeiter</b>: trägt Verfügbarkeiten ein, wird
-        eingeplant und sieht die eigenen Zeiten. <b>Dienstplan</b>: schreibt Dienstpläne, gibt
-        sie frei und legt neue Leute an. <b>Zeiterfassung</b>: trägt die Zeiten aller ein und gibt sie frei. Beide
-        sehen den Stundenlohn, weil sie damit die Minijob-Grenze prüfen. <b>Reservierungen</b>:
-        beantwortet Anfragen und verteilt die Tische. <b>PubQuiz</b>: legt die
-        Quiz-Termine fest und kümmert sich um die Teams. Wer selbst
-        arbeitet und Dienstplan oder Zeiterfassung macht, wechselt oben rechts mit dem Schalter zwischen „Mein Bereich“ (Person) und
-        „Verwaltung“ (Gebäude).</p>
-      <p><b>Aktiv</b> aus nimmt jemanden vorübergehend heraus: Die Person kann dann nichts mehr sehen, das Konto bleibt aber
-        bestehen. <b>Person löschen</b> kann nur der Admin, und es lässt sich nicht rückgängig machen. Zugang und Mailadresse
-        sind dann weg; alte Dienste und Zeiten bleiben mit dem Namen stehen. <b>Schichtleiter</b> entscheidet, wer die
-        Schichtleitung übernehmen darf — nur diese Leute lassen sich im Plan mit SL kennzeichnen.
-        <b>Minijob</b> an heißt, die Verdienstgrenze wird für diese Person überwacht. Ist er aus, trägst du
-        stattdessen die <b>Vertragsstunden</b> ein — die Planung sorgt dafür, dass die Person diese Stunden im
-        Monat erreicht, und warnt, wenn sie darüber hinausgeht. 0 heißt: kein Soll hinterlegt.</p>
-      <p>Tipp oben auf einen Namen oder blättere seitlich durch die Karten. Sortiert sind sie nach Admin,
-        Festangestellten, Minijob und allen, die nicht eingeplant werden. Innerhalb einer Gruppe bestimmst du am
-        Rechner die Reihenfolge selbst: die Karte am Griff <b>⠿</b> rechts oben an ihren Platz ziehen. So stehen die Leute dann auch in der Planung: in
-        der Monatsansicht und in der Stundenverteilung. Über das Stiftsymbol änderst du einen Namen; so steht er später im ausgedruckten Dienstplan.</p>
+      ${hSchalter()}
+      <p>Am Rechner ziehst du die Karten am Griff <b>⠿</b> in deine Reihenfolge. Sie gilt auch in der Planung.</p>
     </details>
   </div>`;
 }
@@ -3222,7 +3205,7 @@ function zeInput(t){
    Anleitung
 
    Hinter dem Fragezeichen im Kopf. Zwei Fassungen: eine für
-   Mitarbeiter, eine für das Büro — das Büro kann beide lesen, damit
+   Mitarbeiter, eine für die Verwaltung — die kann beide lesen, damit
    es weiß, was die Mitarbeiter sehen.
 
    Die Abbildungen sind keine Fotos, sondern die echten Bausteine der
@@ -3234,7 +3217,7 @@ const hNr = n => `<span class="h-nr">${n}</span>`;
 /* Eine Abbildung mit Bildunterschrift */
 const hFig = (bild, text) => `<figure class="h-fig">
   <div class="h-bild" inert aria-hidden="true">${bild}</div>
-  <figcaption>${text}</figcaption></figure>`;
+  <figcaption>${text.replace(/(<span class="h-nr">\d<\/span>)\s+(\S+)/g, '<span class="h-zus">$1 $2</span>')}</figcaption></figure>`;
 const hTipp = text => `<p class="h-tipp">${text}</p>`;
 /* Ein Abschnitt mit Sprungziel */
 const hTeil = (id, titel, inhalt) => `<section id="${id}"><h2>${titel}</h2>${inhalt}</section>`;
@@ -3272,28 +3255,19 @@ const hLeiste = (text, knopf) => `<div class="h-leiste">
    ============================================================ */
 function hilfeMitarbeiter(){
   return `
-  <p class="h-vor">Mit dieser App sagst du dem Büro, an welchen Tagen du <b>nicht</b> arbeiten kannst, siehst deinen
-    Dienstplan und bestätigst am Monatsende deine Arbeitszeiten. Mehr musst du nicht tun.</p>
-  ${hInhalt([["hm-ueber", "Überblick"], ["hm-verf", "Verfügbarkeit"], ["hm-plan", "Dienstplan"],
-    ["hm-zeit", "Zeiten bestätigen"], ["hm-res", "Abendplan"], ["hm-konto", "Konto und Handy"], ["hm-fragen", "Häufige Fragen"]])}
-
-  ${hTeil("hm-ueber", "Überblick", `
-    ${hFig(hKopf(["Verfügbarkeit", "Dienstplan", "Zeiterfassung", "Abendplan"], "Verfügbarkeit"),
-      `${hNr(1)} Die Bereiche der App. ${hNr(2)} Diese Anleitung. ${hNr(3)} Neu laden — holt den
-       aktuellen Stand, wenn das Büro gerade etwas geändert hat. ${hNr(4)} Helles oder dunkles Erscheinungsbild.
-       ${hNr(5)} Einstellungen: Name, Passwort, Nutzungsvereinbarung. ${hNr(6)} Abmelden.`)}
-    <ol>
-      <li><b>Verfügbarkeit:</b> Vor jedem Monat trägst du ein, wann du nicht kannst.</li>
-      <li><b>Dienstplan:</b> Sobald das Büro den Plan freigibt, siehst du deine Schichten.</li>
-      <li><b>Zeiterfassung:</b> Nach deinen Schichten trägt das Büro die Zeiten ein — du prüfst und bestätigst sie.</li>
-    </ol>`)}
+  <p class="h-vor">Du machst hier drei Dinge: eintragen, wann du <b>nicht</b> kannst, deinen Dienstplan ansehen und
+    am Monatsende deine Zeiten bestätigen. „Büro“ heißt: alle, die den Dienstplan und die Zeiten machen.</p>
+  ${hInhalt([["hm-verf", "Verfügbarkeit"], ["hm-plan", "Dienstplan"], ["hm-zeit", "Zeiten bestätigen"],
+    ["hm-res", "Abendplan"], ["hm-konto", "Konto und Handy"], ["hm-fragen", "Häufige Fragen"]])}
+  ${hFig(hKopf(["Verfügbarkeit", "Dienstplan", "Zeiterfassung", "Abendplan"], "Verfügbarkeit"),
+    `${hNr(1)} Die Reiter. ${hNr(2)} Anleitung. ${hNr(3)} Neu laden, falls etwas veraltet aussieht.
+     ${hNr(4)} Hell oder dunkel. ${hNr(5)} Einstellungen. ${hNr(6)} Abmelden.`)}
 
   ${hTeil("hm-verf", "1 · Verfügbarkeit eintragen", `
     <ol>
       <li>Wähle oben mit den Pfeilen den Monat.</li>
-      <li>Tippe jeden Tag an, an dem du <b>nicht</b> arbeiten kannst. Er wird rot. Noch einmal tippen nimmt es zurück.</li>
-      <li>Tippe unten auf <b>Bestätigen</b> — auch dann, wenn du an allen Tagen kannst. Erst damit weiß das Büro,
-        dass du fertig bist.</li>
+      <li>Tipp jeden Tag an, an dem du <b>nicht</b> kannst. Er wird rot. Noch einmal tippen nimmt es zurück.</li>
+      <li>Tipp unten auf <b>Bestätigen</b>, auch wenn du immer kannst. Erst dann weiß das Büro, dass du fertig bist.</li>
     </ol>
     ${hFig(`<div class="days">
         <div class="drow"><span class="dt">Mo <em>2.</em></span><span class="wer frei">alle können</span><span class="kreuz">×</span></div>
@@ -3302,14 +3276,13 @@ function hilfeMitarbeiter(){
         <div class="drow zu"><span class="dt">So <em>8.</em></span><span class="wer">Ruhetag</span>${hNr(3)}</div>
       </div>
       ${hLeiste("1 Tag markiert", "Bestätigen")}`,
-      `${hNr(1)} Rot: an diesem Tag kannst du nicht. ${hNr(2)} In der Mitte steht, wer schon abgesagt hat — so
-       siehst du, wo es eng wird. ${hNr(3)} Ruhetage sind grau, da gibt es nichts einzutragen.`)}
-    <p>Solange der Dienstplan nicht freigegeben ist, kannst du deine Angaben jederzeit ändern — danach noch einmal
-      auf <b>Änderung bestätigen</b> tippen. Ist der Plan freigegeben, läuft jede Änderung über das Büro.</p>`)}
+      `${hNr(1)} Da kannst du nicht. ${hNr(2)} Diese Kollegen können nicht. ${hNr(3)} Ruhetag, da gibt es nichts
+       einzutragen.`)}
+    <p>Bis der Dienstplan freigegeben ist, kannst du alles noch ändern. Tipp danach auf <b>Änderung bestätigen</b>.
+      Nach der Freigabe geht es nur noch über das Büro.</p>`)}
 
   ${hTeil("hm-plan", "2 · Dienstplan ansehen", `
-    <p>Der Bereich <b>Dienstplan</b> erscheint, sobald das Büro den Monat freigegeben hat. Tage, an denen du
-      eingeteilt bist, sind farbig hinterlegt.</p>
+    <p>Sobald das Büro den Monat freigibt, erscheint oben der Reiter <b>Dienstplan</b>. Deine Tage sind farbig.</p>
     ${hFig(`<div class="banner ok">Deine Schichten: <b>7</b> · rund <b>54,5</b> Stunden</div>
       <div class="plan-filter"><span class="chip sel">Alle Schichten</span><span class="chip">Nur meine</span>${hNr(1)}</div>
       <div class="plan-day mine"><div class="hd">Freitag, 6. November</div>
@@ -3320,27 +3293,29 @@ function hilfeMitarbeiter(){
         <div class="sh"><span class="zt">16:30–01:00</span><span class="lb">Frühschicht</span><span class="wn">Tom E.</span></div>
         <div class="sh"><span class="zt">19:00–04:00</span><span class="lb">Spätschicht 1</span><span class="wn offen">offen</span></div>
       </div>`,
-      `${hNr(1)} Mit <b>Nur meine</b> blendest du alles aus, was dich nicht betrifft. <b>(SL)</b> hinter einem
-       Namen heißt Schichtleitung.`)}`)}
+      `${hNr(1)} <b>Nur meine</b> zeigt nur deine Schichten. <b>(SL)</b> heißt Schichtleitung.`)}`)}
 
-  ${hTeil("hm-zeit", "3 · Zeiten prüfen und bestätigen", `
-    <p>Nach deiner Schicht trägt das Büro ein, wann du gearbeitet hast. Im Bereich <b>Zeiterfassung</b> siehst du
-      jede Schicht mit zwei Haken:</p>
+  ${hTeil("hm-zeit", "3 · Zeiten bestätigen", `
+    <p>Nach deiner Schicht trägt das Büro deine Zeiten ein. Unter <b>Zeiterfassung</b> hat jede Schicht zwei Haken:
+      links der vom Büro, rechts deiner.</p>
     ${hFig(`<div class="ze-days">
         ${hSchicht("Fr <em>6.</em>", "16:30–01:00 <small>+1</small>", "8:00 Std · Pause 0:30 · SL 8:00", true, true, "is-adm", hNr(1))}
         ${hSchicht("Mo <em>9.</em>", "18:00–22:00", "4:00 Std", true, false, "", hNr(2))}
         ${hSchicht("Sa <em>14.</em>", "19:00–04:30 <small>+1</small>", "8:45 Std · Pause 0:45", false, false, "is-chg", hNr(3))}
       </div>`,
-      `Der <b>linke</b> Haken ist der des Büros, der <b>rechte</b> deiner. ${hNr(1)} Beide gesetzt: erledigt.
-       ${hNr(2)} Das Büro hat bestätigt, dein Haken fehlt noch. ${hNr(3)} Gelb: du hast etwas geändert oder
-       nachgetragen, das Büro schaut es sich noch an. <b>+1</b> heißt, die Schicht endet am Folgetag.`)}
+      `${hNr(1)} Fertig. ${hNr(2)} Dein Haken fehlt noch. ${hNr(3)} Gelb: Du hast etwas geändert, das Büro prüft es
+       noch. <b>+1</b> heißt: Ende am nächsten Tag.`)}
+
+    <h3>Den Monat bestätigen</h3>
+    <p>Ab dem 1. des nächsten Monats erscheint unten <b>✓ Monat bestätigen</b>. Damit setzt du alle deine Haken auf
+      einmal.</p>
+    ${hFig(hLeiste("34:30 Std · davon SL 16:00", "✓ Monat bestätigen"), "Links steht deine Summe für den Monat.")}
+    ${hTipp(`<b>Prüf vorher jede Schicht.</b> Danach kannst du nichts mehr ändern. Nur das Büro kann deine
+      Bestätigung zurücknehmen.`)}
 
     <h3>Eine Zeit stimmt nicht</h3>
-    <ol>
-      <li>Tippe die Schicht an. Sie klappt auf.</li>
-      <li>Stell Beginn, Ende oder Pause richtig und tippe auf <b>✓ Änderung speichern</b>.</li>
-      <li>Die Schicht ist jetzt gelb. Das Büro sieht deine Änderung und bestätigt sie.</li>
-    </ol>
+    <p>Tipp die Schicht an, stell Beginn, Ende oder Pause richtig und tipp auf <b>✓ Änderung speichern</b>. Die Schicht
+      bleibt gelb, bis das Büro sie bestätigt.</p>
     ${hFig(`<div class="ze-day is-open"><div class="ze-edit">
         <div class="ze-two">
           <div><span class="lbl">Beginn</span><span class="field ze-t h-feld">19:00</span></div>
@@ -3352,64 +3327,69 @@ function hilfeMitarbeiter(){
         <div class="ze-calc"><b>8:45 Std</b> netto<i>brutto 9:30 · Pause 0:45</i></div>
         <div class="ze-btns"><span class="btn primary">✓ Änderung speichern</span><span class="btn ze-x">✕</span></div>
       </div></div>`,
-      `Die Pause rechnet die App nach dem Arbeitszeitgesetz mit: über 6 Stunden mindestens 30 Minuten, über
-       9 Stunden mindestens 45. Länger eintragen geht, kürzer nicht. Unten steht sofort, was dabei herauskommt.`)}
+      `Die Pflichtpause rechnet das Portal mit: über 6 Stunden 30 Minuten, über 9 Stunden 45. Länger geht, kürzer
+       nicht.`)}
 
     <h3>Eine Schicht fehlt</h3>
-    <p>Hast du gearbeitet und die Schicht steht nicht in der Liste? Tippe unter der Liste auf
-      <b>+ Fehlende Schicht nachtragen</b>, wähle den Tag, trag Beginn und Ende ein und tippe auf
-      <b>✓ Nachtragen</b>. Das Büro bekommt sie als offenen Punkt und bestätigt sie. Bis dahin kannst du sie noch
-      ändern oder mit dem roten ✕ wieder wegnehmen.</p>
-
-    <h3>Den Monat bestätigen</h3>
-    <p>Ist der Monat vorbei, erscheint unten der Knopf <b>✓ Monat bestätigen</b>. Damit setzt du deinen Haken an
-      alle Schichten auf einmal.</p>
-    ${hFig(hLeiste("34:30 Std · davon SL 16:00", "✓ Monat bestätigen"),
-      `Der Knopf erscheint ab dem 1. des Folgemonats. Die App zeigt dir vorher noch einmal die Summe.`)}
-    ${hTipp(`<b>Schau vorher genau hin.</b> Nach dem Bestätigen kannst du nichts mehr ändern. Ist doch etwas falsch,
-      sag dem Büro Bescheid — es kann deine Bestätigung wieder aufheben.`)}`)}
+    <p>Tipp unter der Liste auf <b>+ Fehlende Schicht nachtragen</b>, wähle Tag, Beginn und Ende und tipp auf
+      <b>✓ Nachtragen</b>. Bis das Büro sie bestätigt, kannst du sie ändern oder mit dem roten ✕ löschen.</p>`)}
 
   ${hTeil("hm-res", "Abendplan", `
-    <p>Hier siehst du für jeden Abend, wer reserviert hat: Name, Uhrzeit, Personenzahl und Tisch, an Quiz-Abenden die
-      Teams. Oben wählst du den Abend. Ändern kannst du hier nichts. Sagt dir ein Gast ab oder will jemand
-      reservieren, gib es an die Betriebsleitung weiter.</p>`)}
+    <p>Hier siehst du, wer wann kommt und wo sitzt, an Quiz-Abenden die Teams. Ändern kannst du hier nichts. Sagt ein
+      Gast ab oder will jemand reservieren, gib es an die Betriebsleitung weiter.</p>
+    <p>Die Angaben der Gäste sind nur für den Abend in der Bar gedacht. Gib sie bitte nicht weiter.</p>`)}
 
   ${hTeil("hm-konto", "Konto und Handy", `
-    <p>Hinter dem <b>Zahnrad</b> oben rechts änderst du deinen Namen und dein Passwort. Hast du das Passwort vergessen, tippe auf der
-      Anmeldeseite auf <b>Passwort vergessen</b> — du bekommst einen Link per E-Mail.</p>
-    <p>Dort steht auch die <b>Nutzungsvereinbarung</b>, der du beim ersten Öffnen zugestimmt hast — zum Nachlesen
-      und als PDF.</p>
-    <p><b>Abmelden</b> gilt nur für das Gerät, an dem du gerade bist. Auf deinen anderen Geräten bleibst du
-      angemeldet.</p>
-    <h3>Die App auf den Startbildschirm legen</h3>
     <ul>
-      <li><b>iPhone (Safari):</b> unten auf das Teilen-Symbol, dann <b>Zum Home-Bildschirm</b>.</li>
-      <li><b>Android (Chrome):</b> oben rechts auf die drei Punkte, dann <b>Zum Startbildschirm hinzufügen</b>.</li>
+      <li><b>Name und Passwort</b> änderst du hinter dem Zahnrad. Dort steht auch die Nutzungsvereinbarung.</li>
+      <li><b>Passwort vergessen?</b> Tipp auf der Anmeldeseite auf <b>Passwort vergessen</b>. Du bekommst einen Link per
+        Mail.</li>
+      <li><b>Abmelden</b> gilt nur für das Gerät, das du gerade benutzt.</li>
     </ul>
-    <p>Danach öffnest du das Portal wie jede andere App.</p>`)}
+    <h3>Das Portal auf den Startbildschirm legen</h3>
+    <ul>
+      <li><b>iPhone (Safari):</b> auf das Teilen-Symbol tippen, je nach iPhone hinter den drei Punkten, dann
+        <b>Zum Home-Bildschirm</b>.</li>
+      <li><b>Android (Chrome):</b> auf die drei Punkte tippen, dann <b>Zum Startbildschirm hinzufügen</b>.</li>
+    </ul>`)}
 
   ${hTeil("hm-fragen", "Häufige Fragen", `
+    <h3>Ich bin krank oder möchte tauschen.</h3>
+    <p>Sag direkt dem Büro oder der Schichtleitung Bescheid. Ein Tausch gilt erst, wenn er im Dienstplan steht.</p>
     <h3>Ich sehe keinen Dienstplan.</h3>
-    <p>Das Büro hat den Monat noch nicht freigegeben. Der Bereich erscheint von selbst, sobald es so weit ist.</p>
-    <h3>Ich kann meine Verfügbarkeit nicht mehr ändern.</h3>
-    <p>Der Plan für diesen Monat ist freigegeben. Sag dem Büro Bescheid, wenn sich bei dir etwas geändert hat.</p>
-    <h3>In der Zeiterfassung steht nichts, obwohl ich gearbeitet habe.</h3>
-    <p>Das Büro hat deine Schichten noch nicht eingetragen oder noch nicht bestätigt. Fehlt eine Schicht auch
-      später noch, trag sie selbst nach.</p>
-    <h3>Ich habe den Monat bestätigt, aber eine Zeit war falsch.</h3>
-    <p>Melde dich beim Büro. Es nimmt deine Bestätigung für diese Schicht zurück, dann kannst du sie korrigieren
-      und neu bestätigen.</p>
+    <p>Der Monat ist noch nicht freigegeben. Der Reiter erscheint dann von selbst.</p>
+    <h3>Meine Schicht steht nicht in der Zeiterfassung.</h3>
+    <p>Das Büro hat sie noch nicht eingetragen. Fehlt sie nach ein paar Tagen immer noch, trag sie selbst nach.</p>
     <h3>Da steht „Nicht gespeichert“ oder „Keine Verbindung“.</h3>
-    <p>Du hast gerade kein Internet, oder es ist zu schwach. Was du zuletzt getippt hast, ist dann nicht
-      gespeichert. Sobald du wieder Empfang hast, tippe oben auf das Neu-laden-Symbol und sieh nach, was fehlt.</p>
-    <h3>Die App zeigt etwas Altes an.</h3>
-    <p>Tippe oben auf das Neu-laden-Symbol. Die App holt dann den aktuellen Stand und, falls es eine neue Fassung
-      gibt, auch die.</p>`)}`;
+    <p>Das Internet ist weg oder zu schwach. Tipp auf Neu laden, sobald du wieder Empfang hast, und mach die letzte
+      Änderung noch einmal.</p>`)}`;
 }
 
 /* ============================================================
-   Anleitung für das Büro
+   Anleitung für die Verwaltung
    ============================================================ */
+/* Was die Schalter bedeuten: steht in der Anleitung und unter Team */
+const hSchalter = () => `
+    <p><b>Rollen</b>, frei kombinierbar:</p>
+    <ul>
+      <li><b>Mitarbeiter:</b> trägt Verfügbarkeiten ein, wird eingeplant und bestätigt die eigenen Zeiten.</li>
+      <li><b>Dienstplan:</b> plant, gibt frei und legt neue Leute an.</li>
+      <li><b>Zeiterfassung:</b> trägt die Zeiten aller ein und bestätigt sie.</li>
+      <li><b>PubQuiz:</b> legt die Termine fest und kümmert sich um die Teams.</li>
+      <li><b>Reservierungen:</b> beantwortet Anfragen und verteilt die Tische.</li>
+    </ul>
+    <p>Wer Dienstplan oder Zeiterfassung hat, sieht auch die Stundenlöhne.</p>
+    <p><b>Einsatz und Zugang:</b></p>
+    <ul>
+      <li><b>Schichtleiter:</b> darf im Plan mit <b>SL</b> eingeteilt werden.</li>
+      <li><b>Minijob:</b> an heißt, die Verdienstgrenze wird überwacht. Aus heißt, du trägst <b>Vertragsstunden</b> ein
+        (0 = keine Vorgabe).</li>
+      <li><b>Aktiv:</b> aus sperrt den Zugang. Zeiten und Einstellungen bleiben, du kannst ihn jederzeit wieder
+        einschalten.</li>
+      <li><b>Person löschen:</b> endgültig. Zugang und Mailadresse sind weg, kommende Dienste werden frei. Alte Dienste
+        und Zeiten bleiben mit dem Namen stehen, weil sie aufbewahrt werden müssen.</li>
+    </ul>`;
+
 function hilfeBuero(){
   const zeileTag = (tag, plan, ist, cls, zeichen, nr) => `<div class="za-row ${cls}">
     <div class="za-rb za-tag"><span class="za-rd">${tag}</span><span class="za-rp">Plan: ${plan}</span>
@@ -3417,31 +3397,34 @@ function hilfeBuero(){
     <span class="za-mark ${zeichen === "✓" ? "is-ok" : ""}">${zeichen}</span></div>`;
 
   /* Jeder sieht nur die Kapitel, die zu seinen Rollen gehören */
-  const P = darfPlanen(), Z = darfZeiten(), R = darfReserv(), Q = darfQuiz();
+  const P = darfPlanen(), Z = darfZeiten(), R = darfReserv(), Q = darfQuiz(), A = isAdmin();
   let nr = 0;
 
   return `
-  ${P || Z ? `<p class="h-vor">Vom leeren Monat bis zur Lohnabrechnung ist der Ablauf jeden Monat derselbe.${P && Z ? "" :
-    ` Du machst ${P ? "den Dienstplan" : "die Zeiterfassung"}, deshalb stehen hier nur die Kapitel dazu.`}</p>`
-    : `<p class="h-vor">Hier steht, wie du Anfragen beantwortest und die Tische verteilst.</p>`}
-  ${hatMein() ? `<p>Du arbeitest auch selbst mit. Mit dem kleinen Schalter oben rechts wechselst du den Bereich:</p>
-  <ul class="h-schalter">
-    <li>${IC_PERSON}<span><b>Mein Bereich:</b> deine eigenen Verfügbarkeiten, Schichten und Zeiten.</span></li>
-    <li>${IC_BUERO}<span><b>Verwaltung:</b> alles, was du für das Team machst.</span></li>
-  </ul>` : ""}
+  <p class="h-vor">${P || Z ? "Jeder Monat läuft gleich ab:" : "So beantwortest du Anfragen und verteilst die Tische."}</p>
   ${!P && !Z ? "" : `<ol class="h-kette">
-    <li><b>Verfügbarkeit</b>Die Mitarbeiter tragen ein, wann sie nicht können.</li>
-    <li><b>Planen</b>Die Schichten werden verteilt — von Hand oder per Vorschlag.</li>
-    <li><b>Freigeben</b>Alle sehen den Plan in der App.</li>
-    <li><b>Zeiten erfassen</b>Tag für Tag wird bestätigt, was wirklich gearbeitet wurde.</li>
-    <li><b>Abschließen</b>Der Admin schreibt den Monat fest, die CSV geht an die Lohnabrechnung.</li>
+    <li><b>Verfügbarkeit</b>Das Team trägt ein, wann es nicht kann.</li>
+    <li><b>Planen</b>Schichten verteilen, von Hand oder per Vorschlag.</li>
+    <li><b>Freigeben</b>Alle sehen den Plan.</li>
+    <li><b>Zeiten erfassen</b>Tag für Tag bestätigen, was gearbeitet wurde.</li>
+    <li><b>Abschließen</b>Der Admin schließt den Monat ab, die CSV geht an die Lohnabrechnung.</li>
   </ol>`}
-  ${hInhalt([P && ["hb-plan", "Planung"], Z && ["hb-zeit", "Zeiterfassung"], Z && ["hb-ab", "Abschluss und CSV"],
+  ${hatMein() ? `<p>Du arbeitest auch selbst mit. Mit dem kleinen Schalter oben rechts wechselst du:</p>
+  <ul class="h-schalter">
+    <li>${IC_PERSON}<span><b>Mein Bereich:</b> deine eigenen Verfügbarkeiten, Schichten und Zeiten</span></li>
+    <li>${IC_BUERO}<span><b>Verwaltung:</b> alles, was du für das Team machst</span></li>
+  </ul>` : ""}
+  ${hInhalt([P && ["hb-plan", "Planung"], Z && ["hb-zeit", "Zeiterfassung"], Z && ["hb-ab", "Abschluss"],
     R && ["hb-res", "Reservierungen"], Q && ["hb-quiz", "PubQuiz"], P && ["hb-team", "Team"], ["hb-einst", "Einstellungen"], ["hb-fragen", "Häufige Fragen"]].filter(Boolean))}
 
   ${!P ? "" : hTeil("hb-plan", ++nr + " · Planung", `
-    <p>Beim ersten Öffnen eines Monats legt die App ihn aus den <b>Standardschichten</b> an. Oben siehst du, wer
-      seine Verfügbarkeit schon bestätigt hat.</p>
+    <ol>
+      <li>Öffne den Monat. Oben siehst du, wer seine Verfügbarkeit schon bestätigt hat.</li>
+      <li>Tipp bei einer Schicht auf das Namensfeld und wähle eine Person. Oder lass <b>Vorschlag</b> alle offenen
+        Schichten besetzen.</li>
+      <li>Ein Tag ist fertig und wird grün, wenn alle Schichten besetzt sind und eine Schichtleitung feststeht.</li>
+      <li>Tipp auf <b>Freigeben</b>. Erst dann sieht das Team den Plan.</li>
+    </ol>
     ${hFig(`<div class="monthbar"><div class="mnav"><span class="btn arrow">‹</span><div class="m">Dezember 2026</div><span class="btn arrow">›</span></div>
         <div class="macts"><span class="btn">Vorschlag</span>${hNr(1)}<span class="btn">Drucken</span><span class="btn primary">Freigeben</span>${hNr(2)}</div></div>
       <div class="pl-bar"><div class="seg"><span class="an">Tage</span><span>Monat</span></div>${hNr(3)}
@@ -3462,67 +3445,39 @@ function hilfeBuero(){
             <div class="pl-leute"><span class="pl-p warn"><b>Eva S.</b><small>hat abgesagt · 6,0 Std.</small></span></div>
           </div>
         </div></div>`,
-      `${hNr(1)} <b>Vorschlag</b> besetzt alle noch offenen Schichten automatisch. ${hNr(2)} <b>Freigeben</b> macht
-       den Plan für alle sichtbar. ${hNr(3)} <b>Tage</b> ist die Ansicht zum Einteilen, <b>Monat</b> die Übersicht
-       über alle Personen und Tage. ${hNr(4)} Das Feld antippen und in der Liste die Person wählen.
-       ${hNr(5)} <b>SL</b> kennzeichnet die Schichtleitung. ${hNr(6)} Ein Tipp auf die Bezeichnung ändert Name
-       und Zeiten der Schicht oder löscht sie.`)}
-    <h3>Die Auswahlliste</h3>
-    <p>Sie zeigt alle, die eingeplant werden, in vier Gruppen — und bei jedem Namen, wie viele Stunden die Person
-      im Monat schon hat und wie weit sie von ihrer Grenze entfernt ist:</p>
+      `${hNr(1)} Besetzt alle offenen Schichten. ${hNr(2)} Zeigt dem Team den Plan. ${hNr(3)} <b>Tage</b> zum Einteilen,
+       <b>Monat</b> zum Überblicken. ${hNr(4)} Person wählen. ${hNr(5)} Schichtleitung. ${hNr(6)} Name und Zeiten der
+       Schicht ändern oder sie löschen.`)}
+    <h3>Gut zu wissen</h3>
     <ul>
-      <li><b>Verfügbar:</b> wer kann. Oben steht, wer bisher anteilig am wenigsten hat.</li>
-      <li><b>Verfügbarkeit noch nicht bestätigt:</b> die Angabe kann sich noch ändern.</li>
-      <li><b>Hat für diesen Tag abgesagt:</b> rot, aber trotzdem wählbar. Im Plan bleibt die Schicht dann rot,
-        der Tag trägt den Hinweis „Absage“.</li>
-      <li><b>An diesem Tag schon eingeteilt:</b> gesperrt — je Tag eine Schicht pro Person.</li>
-    </ul>
-    <p>Rot ist auch, wen die Schicht über die Minijob-Grenze oder über die Vertragsstunden brächte. <b>Leeren</b>
-      macht eine besetzte Schicht wieder frei, das <b>×</b> schließt die Liste. Wer leiten kann, wird automatisch
-      Schichtleitung, solange der Tag noch keine hat — mit <b>SL</b> änderst du das.</p>
-    <p>Ein Tag gilt als fertig, wenn jede Schicht besetzt ist und eine Schichtleitung feststeht; er wird dann
-      grün. <b>Nur offene Tage</b> blendet fertige Tage und Ruhetage aus. Mit <b>+ Schicht</b> kommt eine
-      Zusatzschicht dazu, <b>Tag öffnen</b> macht aus einem Ruhetag einen Arbeitstag. In das Feld <b>Notiz</b>
-      schreibst du Besonderheiten des Tages; sie stehen später im Dienstplan der Mitarbeiter.</p>
-    <h3>Die Monatsansicht</h3>
-    <p>Alle Personen untereinander, alle Tage nebeneinander: <b>F</b> und <b>S</b> stehen für Früh- und
-      Spätschicht, grün ist die Schichtleitung, <b>×</b> heißt abgesagt, rot heißt trotz Absage eingeteilt. Die
-      Zeile <b>Eingeteilt</b> zählt je Tag die besetzten Schichten — grün, wenn alle besetzt sind. Ein Tipp auf
-      eine Tageszahl springt in der Tagesansicht zu diesem Tag.</p>
-    <h3>Der Vorschlag</h3>
-    <p>Er rührt nichts an, was schon verteilt ist, und schiebt niemanden über seine Grenze: Minijobber bleiben
-      unter der Verdienstgrenze, Festangestellte unter ihren Vertragsstunden. Festangestellte werden zuerst
-      eingeteilt, bis ihr Soll steht; der Rest wird gleichmäßig verteilt. Was sich nicht besetzen lässt, bleibt offen.</p>
-    <h3>Stunden- und Schichtverteilung</h3>
-    <p>Neben den Tagen (am Handy darunter) steht für jede Person, wie viele Stunden und welcher Lohn sich
-      <b>aus dem Plan</b> ergeben. Die Leiste füllt sich mit jeder Schicht: bei Minijob bis zur Verdienstgrenze,
-      bei Festanstellung bis zu den Vertragsstunden. Rot heißt darüber. Das ist eine Planungshilfe; für die
-      Abrechnung zählen die erfassten Zeiten.</p>
-    ${hTipp(`<b>Freigabe zurücknehmen</b> geht jederzeit über denselben Knopf. Die Mitarbeiter sehen den Plan dann
-      nicht mehr und können ihre Verfügbarkeit wieder ändern.`)}`)}
+      <li><b>Die Liste der Namen:</b> Oben steht, wer bisher am wenigsten hat. Rot heißt: hat abgesagt oder käme über die
+        Minijob-Grenze oder die Vertragsstunden. Wählen kannst du trotzdem. Jeder arbeitet höchstens eine Schicht am
+        Tag.</li>
+      <li><b>Vorschlag</b> ändert nichts, was schon verteilt ist, und hält alle Grenzen ein. Festangestellte kommen zuerst
+        dran, der Rest wird gleichmäßig verteilt. Was nicht aufgeht, bleibt offen.</li>
+      <li><b>Schichtleitung:</b> Wer leiten darf, wird es von selbst, wenn der Tag noch keine hat. Mit <b>SL</b> änderst du
+        das.</li>
+      <li><b>+ Schicht</b> ergänzt eine Schicht. <b>Tag öffnen</b> macht aus einem Ruhetag einen Arbeitstag.</li>
+      <li><b>Notiz:</b> steht später beim Tag im Dienstplan des Teams.</li>
+      <li><b>Stunden- und Schichtverteilung</b> zeigt Stunden und Lohn laut Plan. Für die Abrechnung zählen nur die
+        erfassten Zeiten.</li>
+      <li><b>Freigabe zurücknehmen:</b> Das Team sieht den Plan dann nicht mehr und kann seine Verfügbarkeit wieder
+        ändern.</li>
+    </ul>`)}
 
   ${!Z ? "" : hTeil("hb-zeit", ++nr + " · Zeiterfassung", `
-    <p>Hier hältst du fest, was tatsächlich gearbeitet wurde. Die Schichten aus dem freigegebenen Plan stehen als
-      Vorschlag bereit — du musst nur bestätigen, was stimmt, und ändern, was abweicht.</p>
-    <h3>Die Übersicht der Tage</h3>
-    ${hFig(`<div class="za-rows">
-        ${zeileTag("Di 1.", "2 Schichten", "2 Schichten", "is-adm", "✓", hNr(1))}
-        ${zeileTag("Mi 2.", "2 Schichten", "2 Schichten", "is-chg", "○", hNr(2))}
-        ${zeileTag("Do 3.", "2 Schichten", "—", "is-miss", "○", hNr(3))}
-        ${zeileTag("So 6.", "—", "—", "is-leer", "○", hNr(4))}
-      </div>`,
-      `Jede Zeile zeigt, was geplant war und was erfasst ist. ${hNr(1)} Grün mit Haken: abgeschlossen.
-       ${hNr(2)} Gelb: ein Mitarbeiter hat eine Zeit geändert oder eine Schicht nachgetragen. ${hNr(3)} Plan und
-       Ist gehen auseinander — hier ist noch nichts erfasst. ${hNr(4)} Auch ein Ruhetag wird abgeschlossen.`)}
+    <p>Die Schichten aus dem freigegebenen Plan stehen als Vorschlag da. Du bestätigst, was stimmt, und änderst, was
+      anders war.</p>
+    ${hTipp(`<b>Lief alles nach Plan?</b> Dann erledigt der Knopf über der Liste alles auf einmal: <b>✓ Alle offenen Tage
+      übernehmen, bestätigen und abschließen</b>.`)}
     <h3>Einen Tag bearbeiten</h3>
     <ol>
-      <li>Tippe den Tag an.</li>
-      <li><b>Vorschlag stimmt:</b> mit <b>+</b> aufklappen, kurz prüfen, <b>✓ Bestätigen</b>.</li>
-      <li><b>Zeiten weichen ab:</b> aufklappen, Beginn, Ende, Pause oder Schichtleitung anpassen, dann bestätigen.
-        Über „Wer“ tauschst du die Person — das ändert nur die Zeiterfassung, nicht den Dienstplan.</li>
-      <li><b>Hat nicht stattgefunden:</b> das rote <b>✕</b> am Vorschlag verwirft ihn.</li>
-      <li><b>Schicht ohne Plan:</b> <b>+ Schicht hinzufügen</b>.</li>
-      <li>Zum Schluss <b>✓ Tag abschließen</b>.</li>
+      <li>Tipp den Tag an.</li>
+      <li>Öffne jeden Vorschlag mit <b>+</b>, pass an, was anders war, und tipp auf <b>✓ Bestätigen</b>. Hat jemand
+        anderes gearbeitet, tausch die Person bei <b>Wer</b>.</li>
+      <li>Ist eine Schicht ausgefallen, verwirf sie mit dem roten <b>✕</b>. Fehlt eine, tipp auf
+        <b>+ Schicht hinzufügen</b>.</li>
+      <li>Tipp auf <b>✓ Tag abschließen</b>. Erst dann wird der Tag grün. Das gilt auch für Ruhetage.</li>
     </ol>
     ${hFig(`<div class="za-rows">
         <div class="za-row is-schicht is-adm"><div class="za-rb"><span class="za-rm">David R.</span><span class="za-zu">+</span></div>${hHaken(true, false, hNr(1))}</div>
@@ -3530,73 +3485,66 @@ function hilfeBuero(){
           <span class="za-rs">Vorschlag aus dem Plan · 20:00–02:00</span></span><span class="za-zu">+</span></div>${hNr(2)}
           <span class="za-weg">✕</span>${hNr(3)}</div>
       </div>
-      <div class="za-foot"><div class="grow muted">Alle Schichten bestätigt.</div><span class="btn primary">✓ Tag abschließen</span>${hNr(4)}</div>`,
-      `${hNr(1)} Der <b>linke</b> Haken ist deiner: antippen bestätigt die Schicht, noch einmal nimmt es zurück. Der
-       <b>rechte</b> gehört dem Mitarbeiter. ${hNr(2)} Ein Vorschlag aus dem Plan — noch keine erfasste Schicht.
-       ${hNr(3)} Verwerfen: hat nicht stattgefunden. ${hNr(4)} Erst der Abschluss macht den Tag grün.`)}
-    <p><b>Ein Tag wird nie von selbst grün.</b> Sind noch Schichten offen, lehnt die App den Abschluss ab. Ist gar
-      keine Schicht erfasst, fragt sie nach — so fällt ein versehentlich leerer Tag auf. Änderst du später etwas
-      an den Schichten, geht der Tag wieder auf.</p>
-    ${isAdmin() ? "" : `<p>Deine eigenen Schichten gibst du genauso frei wie die der anderen. Am Monatsende bestätigst du sie
-      zusätzlich unter <b>Mein Bereich</b>, so wie jeder Mitarbeiter.</p>`}
-    ${hTipp(`<b>Wenn der Plan gestimmt hat:</b> Der Knopf <b>✓ Alle offenen Tage übernehmen, bestätigen und
-      abschließen</b> über der Liste erledigt den ganzen Monat in einem Schritt.`)}
-    <h3>Was der Mitarbeiter sieht und tun kann</h3>
+      <div class="za-foot"><div class="grow muted">Alle Schichten bestätigt.</div><span class="btn primary">✓ Tag abschließen</span></div>`,
+      `${hNr(1)} Links dein Haken, rechts der des Mitarbeiters. ${hNr(2)} Vorschlag, noch nicht erfasst.
+       ${hNr(3)} Hat nicht stattgefunden.`)}
+    ${hFig(`<div class="za-rows">
+        ${zeileTag("Di 1.", "1 Schicht", "1 Schicht", "is-adm", "✓", hNr(1))}
+        ${zeileTag("Mi 2.", "1 Schicht", "1 Schicht", "is-chg", "○", hNr(2))}
+        ${zeileTag("Do 3.", "1 Schicht", "—", "is-miss", "○", hNr(3))}
+      </div>`,
+      `So sieht die Liste der Tage aus. ${hNr(1)} Abgeschlossen. ${hNr(2)} Gelb: Ein Mitarbeiter hat etwas geändert oder
+       nachgetragen. ${hNr(3)} Noch nicht erfasst.`)}
+    <h3>Was das Team sieht und ändern kann</h3>
     <ul>
-      <li>Er sieht eine Schicht erst, wenn du sie bestätigt hast.</li>
-      <li>Ändert er eine Zeit, wird die Schicht <b>gelb</b> und der Tag geht wieder auf. Du siehst vorher und
-        nachher; mit <b>Übernehmen</b> oder deinem Haken nimmst du die Änderung an.</li>
-      <li>Trägt er eine fehlende Schicht nach, kommt sie genauso gelb bei dir an.</li>
-      <li>Nach Monatsende bestätigt er alle Schichten auf einmal. Danach kannst auch du die Zeit nicht mehr
-        ändern — erst über <b>Bestätigung zurücknehmen</b> im Editor der Schicht.</li>
+      <li>Mitarbeiter sehen eine Schicht erst, wenn du sie bestätigt hast.</li>
+      <li>Ändern sie eine Zeit oder tragen eine Schicht nach, wird sie gelb und der Tag geht wieder auf. Mit
+        <b>Übernehmen</b> oder deinem Haken nimmst du sie an.</li>
+      <li>Nach Monatsende bestätigen sie alles auf einmal. Willst du danach noch etwas ändern, öffne die Schicht und tipp
+        auf <b>Bestätigung zurücknehmen</b>.</li>
+      ${A ? "" : `<li>Deine eigenen Schichten gibst du genauso frei. Am Monatsende bestätigst du sie zusätzlich unter
+        <b>Mein Bereich</b>.</li>`}
     </ul>
-    <h3>Pause, Schichtleitung, Zeitumstellung</h3>
-    <p>Trag Beginn und Ende der reinen Arbeit ein und tippe bei der Pause auf <b>Auto</b>: Die App trägt die
-      Pflichtpause ein (über 6 Stunden 30 Minuten, über 9 Stunden 45) und verlängert das Ende um genau diese
-      Pause. Aus 19:00–02:00 wird so 19:00–02:30 mit 0:30 Pause, die Arbeitszeit bleibt 7 Stunden. Mit – und +
-      stellst du die Pause von Hand; kürzer als die Pflichtpause geht nicht. Bei Leuten, die Schichtleitung
-      machen dürfen, trägst du ein, wie viel der Arbeitszeit Schichtleitung war — <b>Max</b> setzt die ganze
-      Schicht. Die Nacht der Zeitumstellung rechnet die App richtig.</p>`)}
+    <h3>Pause und Schichtleitung</h3>
+    <ul>
+      <li><b>Pause:</b> Trag Beginn und Ende der reinen Arbeit ein und tipp auf <b>Auto</b>. Das Portal setzt die
+        Pflichtpause (über 6 Stunden 30 Minuten, über 9 Stunden 45) und schiebt das Ende um sie nach hinten: Aus
+        19:00–02:00 wird 19:00–02:30. Mit – und + änderst du die Pause von Hand.</li>
+      <li><b>Schichtleitung:</b> Trag ein, wie lange die Person geleitet hat. <b>Max</b> heißt: die ganze Schicht.</li>
+    </ul>`)}
 
   ${!Z ? "" : hTeil("hb-ab", ++nr + " · Abschluss und CSV", `
+    <p>Ist der Monat vorbei und jeder Tag abgeschlossen, kann ${A ? "nur du als Admin" : "der Admin"} den <b>Monat
+      abschließen</b>. Danach lässt sich nichts mehr ändern, bis ${A ? "du ihn wieder öffnest" : "er ihn wieder öffnet"}.
+      Welche Tage noch fehlen, steht dort.</p>
     ${hFig(`<ul class="za-chk">
         <li class="is-done"><i>✓</i><span>Der Monat ist vorbei</span></li>
         <li class="is-done"><i>✓</i><span>Alle Tage vom Büro abgeschlossen</span></li>
         <li><i>○</i><span>Alle Schichten von den Mitarbeitern bestätigt<small>es fehlen 3 von 41 — hält den Abschluss nicht auf</small></span></li>
       </ul>
-      <div class="za-tab">
-        <div class="za-tr za-th"><span class="za-tn">Name</span><span>Normal</span><span>SL</span><span>Gesamt</span></div>
-        <div class="za-tr"><span class="za-tn"><b>David R.</b><small>14 Schichten</small></span><span>62,50</span><span>48,00</span><span class="za-tg">110,50</span></div>
-        <div class="za-tr"><span class="za-tn"><b>Eva S.</b><small>6 Schichten</small></span><span>41,25</span><span>0,00</span><span class="za-tg">41,25</span></div>
-      </div>
       <div class="za-csv"><span class="btn primary">Summen (CSV)</span><span class="btn">Einzelschichten (CSV)</span></div>`,
-      `Abschließen verlangt die ersten beiden Punkte. Der dritte bleibt sichtbar offen, hält aber nichts auf.`)}
+      `Fehlende Haken der Mitarbeiter halten nichts auf.`)}
     <ul>
-      <li><b>Monat abschließen</b> kann nur der Admin. Es schreibt die Zeiten fest: danach kann niemand mehr etwas ändern, bis der
-        Admin den Monat wieder öffnet.</li>
-      <li><b>Summen (CSV)</b> enthält je Person die Stunden normal und die Stunden Schichtleitung — das, was die
-        Lohnabrechnung braucht. <b>Einzelschichten (CSV)</b> listet jede Schicht mit allen Einzelheiten.</li>
-      <li>Beide Dateien gehen jederzeit, auch vor dem Abschluss. Sie öffnen sich in Excel ohne Nachfrage.</li>
-      <li>Die Stunden stehen als Dezimalzahlen da: 7:30 Stunden sind 7,50.</li>
+      <li><b>Summen (CSV):</b> Stunden je Person, normal und Schichtleitung. Das braucht die Lohnabrechnung.</li>
+      <li><b>Einzelschichten (CSV):</b> jede Schicht einzeln.</li>
+      <li>Beide gehen auch vor dem Abschluss. 7:30 Stunden stehen dort als 7,50.</li>
     </ul>`)}
 
   ${R ? hilfeReserv(++nr, false) : ""}
-  ${Q ? hilfeReserv(++nr, true) : ""}
+  ${Q ? (R ? hilfeQuizKurz(++nr) : hilfeReserv(++nr, true)) : ""}
 
   ${!P ? "" : hTeil("hb-team", ++nr + " · Team", `
-    <p>Neue Leute legst du direkt hier an: <b>Neue Person anlegen</b> aufklappen, Vorname und E-Mail-Adresse
-      eintragen und einen von zwei Wegen wählen.</p>
+    <h3>Neue Person anlegen</h3>
+    <p>Trag Vorname und Mailadresse ein und wähle:</p>
     <ul>
-      <li><b>Einladung per E-Mail:</b> die Person bekommt einen Link und legt ihr Passwort selbst fest.</li>
-      <li><b>Startpasswort:</b> ohne Mail. Die App zeigt dir einmalig ein Passwort, das du persönlich weitergibst;
-        bei der ersten Anmeldung legt die Person ein eigenes fest. Ist das Startpasswort verloren gegangen, bevor
-        sich die Person angemeldet hat, legst du sie einfach noch einmal an und bekommst ein neues. Hat die Person
-        schon eine Leitungsrolle oder ist ihr Zugang gesperrt, geht das nur als Admin.</li>
+      <li><b>Einladung per E-Mail:</b> Die Person bekommt einen Link und legt ihr Passwort selbst fest.</li>
+      <li><b>Startpasswort:</b> Das Portal zeigt dir einmal ein Passwort, das du weitergibst. Ist es weg, leg die Person
+        noch einmal an.</li>
     </ul>
-    <p>In beiden Fällen steht die Person sofort in der Liste. Beim ersten Öffnen stimmt jede Person der
-      <b>Nutzungsvereinbarung</b> zu; unten auf jeder Karte siehst du, ob und wann das geschehen ist.</p>
-    ${hFig(`<div class="pcard sel"><div class="ph"><div class="grow"><h3>David R.</h3><p>Festangestellt, Schichtleiter</p></div><span class="iconbtn">✎</span></div>
-        <div class="pc-monat"><span>Januar <b class="ja">bestätigt</b></span><span class="btn sm">Wieder öffnen</span></div>
+    <p>Beim ersten Anmelden stimmt jede Person der Nutzungsvereinbarung zu. Wann, steht unten auf ihrer Karte.</p>
+    <h3>Die Karten</h3>
+    ${hFig(`<div class="pcard sel"><div class="ph"><div class="grow"><h3>David R.</h3><p>Festangestellt, Schichtleiter</p></div><span class="iconbtn">✎</span>${hNr(1)}</div>
+        <div class="pc-monat"><span>Januar <b class="ja">bestätigt</b></span><span class="btn sm">Wieder öffnen</span>${hNr(2)}</div>
         <h4>Rollen</h4><div class="pswitches">
           <span class="sw"><span class="sw-t">Mitarbeiter</span><span class="sw-b h-an"></span></span>
           <span class="sw"><span class="sw-t">Dienstplan</span><span class="sw-b"></span></span>
@@ -3604,71 +3552,42 @@ function hilfeBuero(){
           <span class="sw"><span class="sw-t">PubQuiz</span><span class="sw-b h-an"></span></span>
           <span class="sw"><span class="sw-t">Reservierungen</span><span class="sw-b"></span></span>
         </div></div>`,
-      `Eine Karte je Person. Blättere seitlich durch oder tipp oben auf einen Namen. Unter dem Namen steht, ob die Verfügbarkeit für den gezeigten Monat bestätigt ist.`)}
-    <p>Die Schalter stellt nur der Admin um. Die ersten fünf sind <b>Rollen</b> und lassen sich frei kombinieren:</p>
-    <ul>
-      <li><b>Mitarbeiter:</b> trägt Verfügbarkeiten ein, wird eingeplant und sieht die eigenen Zeiten.</li>
-      <li><b>Dienstplan:</b> schreibt Dienstpläne, gibt sie frei und legt neue Leute an.</li>
-      <li><b>Zeiterfassung:</b> trägt die Zeiten aller ein und gibt sie frei.</li>
-      <li><b>Reservierungen:</b> beantwortet Anfragen und verteilt die Tische. <b>PubQuiz:</b> legt die Quiz-Termine fest und kümmert sich um die Teams.</li>
-    </ul>
-    <p>Den Stundenlohn sehen beide Leitungsrollen, weil sie damit die Minijob-Grenze prüfen. Wer selbst arbeitet und
-      Dienstplan oder Zeiterfassung macht, wechselt oben rechts mit dem Schalter zwischen <b>Mein Bereich</b> (Person) und
-      <b>Verwaltung</b> (Gebäude).</p>
-    <ul>
-      <li><b>Aktiv:</b> aus nimmt jemanden ganz heraus. Die Person sieht dann nichts mehr vom Team und vom Plan; ihr Konto
-        und ihre erfassten Zeiten bleiben erhalten. Wieder an, und alles ist wie vorher.</li>
-      <li><b>Person löschen:</b> nur für den Admin und endgültig. Zugang und Mailadresse sind dann weg, kommende Dienste
-        werden frei. Alte Dienste und Zeiten bleiben mit dem Namen stehen, weil Arbeitszeiten aufbewahrt werden müssen.</li>
-      <li><b>Schichtleiter:</b> nur diese Leute lassen sich mit SL kennzeichnen.</li>
-      <li><b>Minijob:</b> an = die Verdienstgrenze wird überwacht. Aus = du trägst die <b>Vertragsstunden</b> ein;
-        die Planung achtet dann auf dieses Soll.</li>
-    </ul>
-    <p>Mit dem Stift änderst du einen Namen (den des Admin-Zugangs ändert nur der Admin selbst in den Einstellungen), mit <b>Wieder öffnen</b> gibst du jemandem die schon bestätigte
-      Verfügbarkeit zum Ändern zurück. Am Rechner ziehst du die Karten am Griff rechts oben in die gewünschte Reihenfolge.</p>`)}
+      `Blättere seitlich oder tipp oben auf einen Namen. ${hNr(1)} Namen ändern. ${hNr(2)} Ob die Verfügbarkeit bestätigt
+       ist. <b>Wieder öffnen</b> setzt das zurück, die Person muss dann neu bestätigen.`)}
+    <p>Am Rechner ziehst du die Karten am Griff <b>⠿</b> in deine Reihenfolge. Sie gilt auch in der Planung.</p>
+    <h3>Die Schalter</h3>
+    ${A ? "" : `<p>Umstellen kann sie nur der Admin.</p>`}
+    ${hSchalter()}`)}
 
-  ${hTeil("hb-einst", ++nr + " · Einstellungen", `
-    <p>Das <b>Zahnrad</b> oben rechts öffnet die Einstellungen. ${isAdmin() ? "Unten" : P || Z ? "Oben siehst du die Löhne und die Minijob-Grenze, unten" : "Dort"}
-      steht dein Konto: Name, Passwort und die Nutzungsvereinbarung. Das Zeichen neben dem Zahnrad meldet dich ab, und
-      zwar nur auf diesem Gerät.</p>
-    ${!P && !Z ? "" : `<p>${isAdmin() ? "Diese Werte änderst nur du als Admin:" : "Ändern kann diese Werte nur der Admin:"}</p>
+  ${hTeil("hb-einst", ++nr + " · Einstellungen", !A ? `
+    <p>Hinter dem <b>Zahnrad</b> oben rechts ${P || Z ? `stehen die Löhne und die Minijob-Grenze (ändern kann sie nur der
+      Admin) und dein Konto` : "steht dein Konto"}: Name, Passwort und die Nutzungsvereinbarung.</p>` : `
+    <p>Hinter dem <b>Zahnrad</b> oben rechts. Diese Werte änderst nur du als Admin:</p>
     <ul>
-      <li><b>Löhne und Grenze:</b> Stundenlohn, Lohn für Schichtleitung und die Minijob-Grenze. Sie sind die
-        Grundlage der Lohnvorschau in der Planung und der Warnung in der Zeiterfassung.</li>
-      <li><b>Zeiterfassung, verbindlich ab:</b> der erste Monat, in dem die Zeiterfassung gilt. Davor kannst du
-        zur Probe erfassen, ohne dass etwas fehlt.</li>
-      <li><b>Standardschichten:</b> welche Schichten ein neuer Monat je Wochentag bekommt. Ein Wochentag ohne
-        Schicht ist Ruhetag. Änderungen gelten für Monate, die noch nicht angelegt sind.</li>
-      <li><b>Zuteilungen leeren</b> nimmt alle Personen aus dem Plan des gezeigten Monats,
-        <b>Monat zurücksetzen</b> baut ihn neu aus den Standardschichten auf. Erfasste Zeiten bleiben in beiden
-        Fällen erhalten.</li>
-      ${isAdmin() ? `<li><b>Sicherung:</b> läuft jede Nacht von selbst, aufgehoben werden 14 Tage. Zusätzlich kannst du
-        den Stand von jetzt als Datei herunterladen, am besten nach jedem Monatsabschluss.</li>` : ""}
-    </ul>`}`)}
+      <li><b>Löhne und Grenze:</b> Damit rechnen Planung und Zeiterfassung.</li>
+      <li><b>Verbindlich ab:</b> Ab diesem Monat gilt die Zeiterfassung. Davor könnt ihr üben.</li>
+      <li><b>Standardschichten:</b> Daraus entsteht jeder neue Monat. Ein Wochentag ohne Schicht ist Ruhetag. Schon
+        angelegte Monate ändern sich nicht.</li>
+      <li><b>Zuteilungen leeren</b> nimmt alle Personen aus dem Plan. <b>Monat zurücksetzen</b> baut ihn aus den
+        Standardschichten neu auf. Erfasste Zeiten bleiben in beiden Fällen.</li>
+      <li><b>Sicherung:</b> läuft jede Nacht von selbst, 14 Tage werden aufgehoben. Lade dir nach jedem Monatsabschluss
+        zusätzlich die Datei herunter.</li>
+      <li><b>Mein Konto:</b> dein Name, dein Passwort und die Nutzungsvereinbarung.</li>
+    </ul>`)}
 
   ${hTeil("hb-fragen", "Häufige Fragen", `
-    ${!Z ? "" : `<h3>Ich habe eine Schicht versehentlich gelöscht.</h3>
-    <p>Stand sie im Dienstplan, schlägt die App sie im Tag sofort wieder vor. Der Tag ist durch das Löschen wieder
-      offen — du siehst also, dass dort etwas zu tun ist.</p>
-    <h3>Ein Mitarbeiter hat bestätigt, die Zeit ist aber falsch.</h3>
-    <p>Öffne die Schicht im Tag und tippe auf <b>Bestätigung zurücknehmen</b>. Danach lässt sich die Zeit ändern,
-      und der Mitarbeiter bestätigt erneut.</p>
-    <h3>Der Monat lässt sich nicht abschließen.</h3>
-    <p>Im Schritt <b>Abschluss</b> steht, was fehlt: Entweder läuft der Monat noch, oder es sind nicht alle Tage
-      abgeschlossen. Die offenen Tage sind dort aufgezählt.</p>
-    <h3>Nach dem Abschluss ist noch ein Fehler aufgefallen.</h3>
-    <p>${isAdmin() ? "" : "Sag dem Admin Bescheid, nur er kann das: "}<b>Monat wieder öffnen</b>, korrigieren, erneut abschließen. Eine schon verschickte CSV passt danach nicht
-      mehr — schick sie neu.</p>
-`}
     ${!P ? "" : `<h3>Die Einladungsmail kommt nicht an.</h3>
-    <p>Ohne eigenen Mailversand verschickt Supabase nur wenige Mails pro Stunde, und nur an Adressen aus dem
-      eigenen Supabase-Team. Leg die Person in dem Fall mit <b>Startpasswort</b> an.</p>`}
-    <h3>Zwei von uns arbeiten gleichzeitig in der App.</h3>
-    <p>Das geht. Tippe ab und zu auf das Neu-laden-Symbol; nach einer längeren Pause lädt die App von selbst neu.
-      Ändert ihr beide dieselbe Schicht, gilt, was zuletzt gespeichert wurde.</p>
+    <p>Lass die Person im Spam-Ordner nachsehen. Ist dort nichts, leg sie noch einmal mit <b>Startpasswort</b> an.</p>`}
+    ${!Z ? "" : `<h3>Ich habe eine Schicht versehentlich gelöscht.</h3>
+    <p>Stand sie im Dienstplan, schlägt das Portal sie im Tag gleich wieder vor. Sonst trag sie neu ein.</p>
+    <h3>Nach dem Abschluss ist noch ein Fehler aufgefallen.</h3>
+    <p>${A ? "" : "Das kann nur der Admin: "}<b>Monat wieder öffnen</b>, korrigieren, neu abschließen. Schick die CSV danach
+      noch einmal.</p>`}
+    <h3>Zwei von uns arbeiten gleichzeitig.</h3>
+    <p>Das geht. Mit Neu laden siehst du, was die andere Person gemacht hat. Ändert ihr beide dasselbe, gilt, was
+      zuletzt gespeichert wurde.</p>
     <h3>Da steht „Nicht gespeichert“ oder „Keine Verbindung“.</h3>
-    <p>Meistens fehlt gerade das Internet. Die App zeigt dann wieder, was wirklich gespeichert ist. Tippe oben auf das
-      Neu-laden-Symbol und mach die letzte Änderung noch einmal.</p>`)}`;
+    <p>Meistens fehlt das Internet. Tipp auf Neu laden und mach die letzte Änderung noch einmal.</p>`)}`;
 }
 
 function viewHelp(){
@@ -3676,18 +3595,18 @@ function viewHelp(){
   return `
   <header class="top"><div class="wrap">
     <div class="top-in">
-      <div class="who grow">Anleitung<span>${buero ? "Für das Büro" : "Für Mitarbeiter"}</span></div>
+      <div class="who grow">Anleitung<span>${buero ? "Für die Verwaltung" : "Für Mitarbeiter"}</span></div>
       <div class="top-ic">${kopfKnopf("theme", "Hell oder dunkel", IC_FARBE)}</div>
       <button class="btn sm" data-act="helpclose">Schließen</button>
     </div>
     ${leitet() ? `<div class="tabs passt" role="tablist">
-      <button class="tab" role="tab" aria-selected="${buero}" data-act="helprole" data-rolle="admin">Für das Büro</button>
+      <button class="tab" role="tab" aria-selected="${buero}" data-act="helprole" data-rolle="admin">Für die Verwaltung</button>
       <button class="tab" role="tab" aria-selected="${!buero}" data-act="helprole" data-rolle="staff">Für Mitarbeiter</button>
     </div>` : ""}
   </div></header>
   <main><div class="wrap"><article class="hilfe">
     ${buero ? hilfeBuero() : hilfeMitarbeiter()}
-    <p class="luft"><button class="btn primary" data-act="helpclose">Zurück zur App</button></p>
+    <p class="luft"><button class="btn primary" data-act="helpclose">Zurück zum Portal</button></p>
   </article>${fussnote()}</div></main>`;
 }
 

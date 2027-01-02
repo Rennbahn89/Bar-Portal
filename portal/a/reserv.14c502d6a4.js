@@ -657,23 +657,31 @@ function rvDrucken(){
 /* ------------------------------------------------------------
    Anleitung
    ------------------------------------------------------------ */
+const HILFE_QUIZ = `<li><b>Termine:</b> Du legst fest, wann Quiz ist, an jedem Wochentag. Die Website zeigt genau diese Termine. Verschiebst du einen, ziehen die Teams mit um, und du kannst ihnen gleich eine Mail schreiben.</li>
+      <li><b>Anmeldung schließen:</b> Der Termin ist voll, die Website nimmt niemanden mehr an.</li>
+      <li><b>Team eintragen:</b> für Teams, die sich an der Bar melden.</li>`;
+/* Wer auch Reservierungen macht, kennt den Ablauf schon */
+const hilfeQuizKurz = nr => hTeil("hb-quiz", nr + " · PubQuiz", `
+    <p>Die Teams stehen getrennt von den Reservierungen. Du beantwortest sie genauso: Team antippen, Tische antippen,
+      zusagen oder absagen. Die Mail um 15 Uhr geht an pubquiz@bar-rennbahn.de. Dazu kommen:</p>
+    <ul>${HILFE_QUIZ}</ul>`);
 const hilfeReserv = (nr, quiz) => hTeil(quiz ? "hb-quiz" : "hb-res", nr + " · " + (quiz ? "PubQuiz" : "Reservierungen"), `
-    <p>${quiz ? "Die Anmeldungen der Teams von bar-rennbahn.de landen hier, getrennt von den Reservierungen." : "Anfragen von bar-rennbahn.de landen hier."}
-      Einmal am Tag um 15 Uhr kommt eine Mail an ${quiz ? "pubquiz" : "reservierung"}@bar-rennbahn.de, wenn etwas offen ist oder jemand abgesagt hat.</p>
+    <p>${quiz ? "Hier landen die Anmeldungen der Teams von bar-rennbahn.de." : "Hier landen die Anfragen von bar-rennbahn.de."}
+      Ist etwas offen oder hat jemand abgesagt, kommt um 15 Uhr eine Mail an ${quiz ? "pubquiz" : "reservierung"}@bar-rennbahn.de.</p>
     <ol>
       <li><b>${quiz ? "Team" : "Anfrage"} antippen.</b> Der Plan springt auf den richtigen Abend.</li>
-      <li><b>Tische antippen.</b> Einer oder mehrere, noch einmal tippen nimmt sie zurück. Am Rechner kannst du ${quiz ? "das Team" : "die Anfrage"} auch auf einen Tisch ziehen.</li>
-      <li><b>Zusagen oder Absagen.</b> Du siehst den Text der Mail und kannst ihn ändern, bevor er rausgeht.</li>
+      <li><b>Tische antippen.</b> Einen oder mehrere, noch einmal tippen nimmt sie zurück. Am Rechner kannst du ${quiz ? "das Team" : "die Anfrage"} auch auf einen Tisch ziehen.</li>
+      <li><b>Zusagen oder Absagen.</b> Du siehst die Mail und kannst sie ändern, bevor sie rausgeht.</li>
     </ol>
+    <h3>Gut zu wissen</h3>
     <ul>
-      ${quiz ? `<li><b>Termine:</b> Hier legst du fest, wann Quiz ist, an jedem Wochentag. Die Website zeigt genau diese Termine. Verschiebst du einen, ziehen die Teams mit um. Du kannst ihnen dann gleich eine Mail schreiben.</li>
-      <li><b>Anmeldung schließen:</b> Der Termin ist voll, die Website nimmt niemanden mehr an.</li>
-      <li><b>Team eintragen:</b> für Teams, die sich an der Bar melden.</li>`
-      : `<li><b>Selbst eintragen:</b> für Anrufe und Gäste an der Bar. Oder tippe direkt auf einen freien Tisch.</li>
+      ${quiz ? HILFE_QUIZ
+      : `<li><b>Selbst eintragen:</b> für Anrufe und Gäste an der Bar. Oder tipp direkt auf einen freien Tisch.</li>
       <li><b>Abend sperren:</b> Die Website nimmt für diesen Abend nichts mehr an.</li>
       <li><b>PubQuiz-Abende</b> sind grau. An ihnen gibt es keine Reservierungen.</li>`}
-      <li><b>Tisch schon vergeben:</b> Du entscheidest, ob sich beide den Tisch teilen oder ob er an die neue Gruppe geht.</li>
-      <li><b>Austragen:</b> wenn jemand absagt oder ihr absagen müsst. Über den Link in der Zusage geht das auch ohne euch, der Tisch wird dann sofort frei.</li>
-      <li><b>Notiz:</b> sehen alle im Team, zusammen mit Namen, Personenzahl und Tisch. Telefon und Mail sehen nur die, die hier arbeiten.</li>
+      <li><b>Tisch schon vergeben?</b> Du entscheidest, ob sich beide den Tisch teilen oder ob er an die neue Gruppe geht.</li>
+      <li><b>Austragen:</b> wenn jemand absagt oder ihr absagen müsst. Gäste können auch selbst absagen, über den Link in der Zusage.</li>
+      <li><b>Notiz:</b> sieht das ganze Team. Telefon und Mail seht nur ihr.</li>
+      <li><b>30 Tage nach dem Abend</b> werden alle Daten gelöscht.</li>
     </ul>
-    <p>${quiz ? "Anmeldungen" : "Anfragen"} über die alte Website kommen weiter nur per Mail. Trag sie bitte selbst ein. 30 Tage nach dem Abend werden alle Daten gelöscht.</p>`);
+    <p>${quiz ? "Anmeldungen" : "Anfragen"} über die alte Website kommen weiter nur per Mail. Trag sie bitte selbst ein.</p>`);
