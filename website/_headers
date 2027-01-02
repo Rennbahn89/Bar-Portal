@@ -4,6 +4,6 @@
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-Lw+ujcg7f6iNIHDWBNbru9ckPCeG/hEv3YfILS5yn08=' 'sha256-0HYE1fAo6DIahdPV7G4bjKhvnuKLPjOTW0/sD6O0s5o='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://ldtudrdedvgroxpinsew.supabase.co; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-Lw+ujcg7f6iNIHDWBNbru9ckPCeG/hEv3YfILS5yn08=' 'sha256-qy0Ft4sTyIqBJNtaSSW3wSwvxPv//kfmH3Gu1so966o='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://ldtudrdedvgroxpinsew.supabase.co; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'
 /absagen
   X-Robots-Tag: noindex
